@@ -3,14 +3,16 @@ import "./globals.css";
 import "./menu-templates.css";
 
 export const metadata: Metadata = {
-  title: "Menu",
+  title: "BinaMenu",
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/binamenu-icon.svg", apple: "/binamenu-icon.svg" },
   description: "Menu digital",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#008b57",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
