@@ -94,6 +94,8 @@ export default function MenuView({ settings, categories, items, table, ordering 
     return () => fn(sent.id, table.code);
   }, [sent, ordering, table]);
 
+  const web = settings.plan === "pro" && (!table || ordering?.web);
+  const featured = web && !query ? items.filter(i=>i.is_available && i.is_popular && i.image_url).slice(0,3) : [];
   const currentId = activeId ?? sections[0]?.category.id;
   const template = getTemplate(settings.template);
   const brand = settings.theme_color || template.defaultColor;
@@ -119,6 +121,12 @@ export default function MenuView({ settings, categories, items, table, ordering 
         {table && <span className="m-table">{!ordering?.web && "Meja "}{table.label}</span>}
       </header>}
 
+      {featured.length>0 && <div className="pro-banners" aria-label="Pilihan popular">
+        {featured.map(item=><button key={item.id} type="button" onClick={()=>setSelected(item)}>
+          <img src={item.image_url!} alt=""/>
+          <span>POPULAR</span><strong>{item.name}</strong><b>{formatPrice(item.price)} →</b>
+        </button>)}
+      </div>}
       <div className="m-bar">
         <input
           type="search"
@@ -154,6 +162,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
                       ) : (
                         <div className="m-img m-img-empty" aria-hidden="true">{item.name.charAt(0)}</div>
                       )}
+                      {web && item.is_available && <span aria-hidden="true" className="pro-plus">{canOrder ? "+" : "↗"}</span>}
                       <div className="m-body">
                         <div className="m-top">
                           <h3 className="m-name">{item.name}</h3>

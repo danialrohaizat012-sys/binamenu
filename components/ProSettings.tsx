@@ -20,6 +20,7 @@ export default function ProSettings({settings:s}:{settings:Outlet}) {
     <input type="hidden" name="id" value={s.id}/>
     <h2 className="font-bold">Laman restoran · Pro</h2>
     <a className="text-sm underline" href={"/m/"+s.slug}>Lihat laman pelanggan ↗</a>
+    <p className="text-sm">Laman Pro menggunakan nama, logo, slogan dan warna tema kedai di bawah. Tandakan makanan bergambar sebagai Popular untuk memaparkannya pada sepanduk.</p>
     <p className="text-sm">Kru perlu mengesahkan masa, kapasiti dan caj terus dengan pelanggan. Bayaran dibuat kepada restoran.</p>
     {([["pickup","Ambil sendiri"],["delivery","Penghantaran oleh restoran"],["reservations","Tempahan meja dan pra-pesanan"]] as const).map(([key,label])=>
       <label key={key} className="block"><input type="checkbox" name={key} defaultChecked={s[key]}/> {label}</label>)}

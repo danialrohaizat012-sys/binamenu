@@ -1,3 +1,4 @@
+import "./storefront.css";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Storefront from "@/components/Storefront";
@@ -13,6 +14,11 @@ type Params = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const menu = await getOutletMenu(createPublicClient(), slug).catch(() => null);
+  if (menu?.outlet.plan === "pro") {
+    const {name,tagline,logo_url} = menu.outlet;
+    return {title:name,description:tagline || "Menu dan pesanan " + name,
+      icons:logo_url ? {icon:logo_url,apple:logo_url} : undefined};
+  }
   return { title: menu ? `Menu · ${menu.outlet.name}` : "Menu" };
 }
 
