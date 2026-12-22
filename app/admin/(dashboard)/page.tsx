@@ -16,7 +16,7 @@ export default async function AdminMenuPage() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Menu</h1>
+        <div><h1 className="text-2xl font-bold">Menu</h1><p className="mt-1 text-sm text-stone-600">{cats.length} kategori · {all.length} item · {all.filter(item => !item.is_available).length} habis</p></div>
         {cats.length > 0 && (
           <Link href="/admin/items/new" className="btn-primary">
             + Tambah item
@@ -38,7 +38,7 @@ export default async function AdminMenuPage() {
               <h2 className="mb-2 font-semibold">
                 {cat.name} <span className="text-sm font-normal text-stone-400">({catItems.length})</span>
               </h2>
-              {catItems.length === 0 && <p className="py-2 text-sm text-stone-400">Tiada item.</p>}
+              {catItems.length === 0 && <p className="py-2 text-sm text-stone-400">Belum ada item dalam kategori ini.</p>}
               <ul className="divide-y divide-stone-100">
                 {catItems.map((item) => (
                   <li key={item.id} className="flex items-center gap-3 py-2.5">

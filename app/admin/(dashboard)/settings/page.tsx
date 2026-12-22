@@ -90,7 +90,7 @@ export default async function SettingsPage({
           )}
           <input name="logo" type="file" accept="image/*" className="mt-2 block w-full text-sm" />
         </div>
-        <button className="btn-primary">Simpan</button>
+        <button className="btn-primary">Simpan tetapan</button>
       </form>
     </div>
   );

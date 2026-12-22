@@ -23,7 +23,7 @@ export default async function PrintStickersPage() {
     <div>
       <style>{`@page { size: A4; margin: 10mm; }`}</style>
       <div className="mb-4 flex flex-wrap items-center gap-3 print:hidden">
-        <h1 className="text-2xl font-bold">Cetak sticker</h1>
+        <h1 className="text-2xl font-bold">Cetak pelekat</h1>
         <PrintButton />
         <Link href="/admin/nfc" className="btn-secondary">
           Kembali

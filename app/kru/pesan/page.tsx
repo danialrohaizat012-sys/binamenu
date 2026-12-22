@@ -18,8 +18,8 @@ export default async function WaiterTablesPage() {
   const list = (tables ?? []) as DiningTable[];
   return (
     <div>
-      <h1 className="mb-1 text-2xl font-bold">Ambil order</h1>
-      <p className="mb-5 text-sm text-stone-600">Pilih meja. Order masuk ke skrin kru sebagai &quot;Pelayan&quot;. Kedai yang sudah guna POS boleh terus guna POS untuk order di kaunter.</p>
+      <h1 className="mb-1 text-2xl font-bold">Ambil pesanan</h1>
+      <p className="mb-5 text-sm text-stone-600">Pilih meja pelanggan. Pesanan akan dilabel sebagai “Pelayan” di skrin kru.</p>
       {list.length === 0 && <p className="rounded-xl bg-white p-6 text-stone-600">Belum ada meja. Owner boleh tambah meja di Admin → Meja &amp; NFC.</p>}
       <div className="grid grid-cols-3 gap-3 sm:grid-cols-5 md:grid-cols-6">
         {list.map((t) => (

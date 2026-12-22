@@ -127,7 +127,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
           <span>POPULAR</span><strong>{item.name}</strong><b>{formatPrice(item.price)} →</b>
         </button>)}
       </div>}
-      <div className="m-bar">
+      {(items.length > 0 || query) && <div className="m-bar">
         <input
           type="search"
           value={query}
@@ -136,17 +136,21 @@ export default function MenuView({ settings, categories, items, table, ordering 
           aria-label="Cari menu"
           className="m-search"
         />
-        <nav ref={navRef} className="m-chips no-scrollbar">
+        <nav aria-label="Kategori menu" ref={navRef} className="m-chips no-scrollbar">
           {sections.map(({ category }) => (
-            <a key={category.id} href={`#cat-${category.id}`} data-cat={category.id} data-active={currentId === category.id || undefined} className="m-chip">
+            <a key={category.id} href={`#cat-${category.id}`} data-cat={category.id} aria-current={currentId === category.id ? "location" : undefined} data-active={currentId === category.id || undefined} className="m-chip">
               {category.name}
             </a>
           ))}
         </nav>
-      </div>
+      </div>}
 
       <main className="m-main">
-        {sections.length === 0 && <p className="m-empty">{query ? "Tiada menu dijumpai." : "Menu masih kosong."}</p>}
+        {sections.length === 0 && <div className="m-empty" role="status">
+          <h2 className="text-lg font-bold">{query ? "Tiada padanan" : "Menu belum tersedia"}</h2>
+          {query ? <button type="button" className="mt-3 min-h-11 px-4 underline" onClick={() => setQuery("")}>Kosongkan carian</button>
+            : <p className="mt-2">{table ? "Sila tanya kru untuk melihat menu atau membuat pesanan." : "Sila semak semula nanti."}</p>}
+        </div>}
         {sections.map(({ category, items }) => (
           <section key={category.id} id={`cat-${category.id}`} className="m-section">
             <h2 className="m-cat">{category.name}</h2>

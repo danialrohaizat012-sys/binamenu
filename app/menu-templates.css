@@ -361,3 +361,11 @@ body:has([data-template="warung"]) { background: #fef3c7; }
 .o-waiter-bar a { color: #fff; text-decoration: underline; font-weight: 600; }
 .m-root:has(.o-waiter-bar) .m-bar { top: 2.4rem; }
 [data-template="warung"] .o-cartbar, [data-template="warung"] .o-primary { border: 2px solid var(--line); }
+
+.m-root .m-search{font-size:16px;min-height:44px}
+.m-root .m-chip,.pro-modes button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.m-root .m-empty{margin:1rem 0;background:var(--soft);padding:2rem 1rem;border-radius:var(--radius);color:var(--fg)}
+.m-root .m-empty p{max-width:32ch;margin-inline:auto;line-height:1.6}
+.m-root .m-item,.pro-store .pro-row>*{min-width:0;overflow-wrap:anywhere}
+.m-root .m-sheet input,.m-root .m-sheet textarea{font-size:16px}
+.m-root .m-chip:focus-visible{outline-offset:-3px}

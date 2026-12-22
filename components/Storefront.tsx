@@ -48,7 +48,7 @@ export default function Storefront({outlet:s,categories,items}:{outlet:Outlet;ca
    <p>{s.tagline || "Selamat datang!"}</p>
  </header>
  <section className="pro-sheet">
-   {choices.length>0&&<div className="pro-modes">{choices.map(c=>
+   {choices.length>0&&<div className="pro-modes" role="group" aria-label="Cara pesanan">{choices.map(c=>
     <button key={c.kind} disabled={busy} aria-pressed={c===choice} onClick={()=>{setMessage("");setInfo(c===choice?{}:{kind:c.kind})}}>
      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
        <path d={c.kind==="pickup"?"M4 7h16l1 14H3L4 7Zm4 3V6a4 4 0 1 1 8 0v4":c.kind==="delivery"?"M2 17V5h12v12H8m6-9h4l4 5v4h-2m-6 0h2M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0":"M3 5h18v16H3ZM3 10h18M7 2v6m10-6v6m-9 7 3 3 5-5"}/>
@@ -73,7 +73,7 @@ export default function Storefront({outlet:s,categories,items}:{outlet:Outlet;ca
  </section>
  {items.length===0 ? <div className="pro-empty">
   <svg width="126" height="92" viewBox="0 0 126 92" fill="none" aria-hidden="true"><ellipse cx="63" cy="77" rx="53" ry="6" fill="currentColor" opacity=".09"/><g stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M22 62a41 41 0 0 1 82 0ZM14 63h98l-8 9H22Z" fill="white"/><path d="M36 50q4-10 16-15M63 21v-6"/><circle cx="63" cy="12" r="4"/><path d="M14 30h12m-6-6v12m79-21h10m-5-5v10"/></g></svg>
-  <h2>Menu akan datang</h2><p>Kami sedang menyediakan menu dalam talian.<br/>Singgah semula nanti.</p>
+  <h2>Menu belum tersedia</h2><p>Kami sedang menyediakan menu dalam talian.<br/>Sila semak semula nanti.</p>
  </div> :
  <MenuView key={choice?.kind||"browse"} settings={{...s,template:"kafe"}} categories={categories} items={items}
   table={choice?{label:choice.title,code:s.slug+"-"+choice.kind}:undefined}

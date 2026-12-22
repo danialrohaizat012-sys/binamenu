@@ -1,5 +1,6 @@
 "use client";
 
+import { focusSheet } from "./focusSheet";
 import { useState } from "react";
 import { formatPrice } from "@/lib/format";
 import { describeOptions } from "@/lib/options";
@@ -31,7 +32,7 @@ export default function CartSheet({ web, lines, total, tableLabel, mode, onQty, 
 
   return (
     <div className="m-sheet-bg" onClick={sending ? undefined : onClose}>
-      <div className="m-sheet m-sheet-tall" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Pesanan anda">
+      <div className="m-sheet m-sheet-tall" onClick={(e) => e.stopPropagation()} role="dialog" tabIndex={-1} ref={focusSheet}  onKeyDown={e => { if (e.key === "Escape" && !sending) onClose(); }} aria-label="Pesanan anda">
         <div className="m-sheet-scroll">
           <div className="m-sheet-body">
             <div className="m-sheet-top">

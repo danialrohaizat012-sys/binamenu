@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/StaffLink";
 import { redirect } from "next/navigation";
 import NotRegistered from "@/components/NotRegistered";
 import OutletSwitcher from "@/components/OutletSwitcher";
@@ -19,11 +19,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (outlet && outlet.role !== "owner") redirect("/kru");
 
   return (
-    <div className="min-h-dvh">
+    <div className="staff-shell min-h-dvh">
       <header className="border-b border-stone-200 bg-white print:hidden">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
           {outlet ? <OutletSwitcher outlets={outlets.filter((o) => o.role === "owner")} current={outlet.id} action={switchOutlet} /> : <span className="font-bold">Bina Menu</span>}
-          <nav className="flex flex-wrap gap-4 text-sm">
+          <nav aria-label="Pengurusan kedai" className="flex flex-wrap gap-4 text-sm">
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="text-stone-600 hover:text-orange-600">
                 {l.label}

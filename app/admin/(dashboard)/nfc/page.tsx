@@ -12,7 +12,7 @@ export default async function TablesPage({ searchParams }: { searchParams: Promi
   const { data } = await supabase.from("dining_tables").select("*").eq("outlet_id", outlet.id).order("sort_order").order("label");
   const tables = (data ?? []) as DiningTable[];
   const base = await getSiteUrl();
-  const qrs = await Promise.all(tables.map((t) => QRCode.toString(tableUrl(base, t.code), { type: "svg", margin: 1 })));
+  const qrs = await Promise.all(tables.map((t) => QRCode.toString(tableUrl(base, t.code), { type: "svg", margin: 4 })));
 
   return (
     <div>
@@ -24,7 +24,7 @@ export default async function TablesPage({ searchParams }: { searchParams: Promi
       <Notice error={error} />
 
       <div className="mb-6 flex flex-wrap items-end gap-2 print:hidden">
-        <form action={addTables} className="flex items-end gap-2">
+        <form action={addTables} className="flex flex-wrap items-end gap-2">
           <label className="text-sm font-medium">
             Tambah meja
             <input name="count" type="number" min={1} max={50} defaultValue={tables.length ? 1 : 10} className="input mt-1 w-24" />
@@ -44,12 +44,12 @@ export default async function TablesPage({ searchParams }: { searchParams: Promi
         {tables.map((t, i) => (
           <div key={t.id} className={`rounded-xl bg-white p-4 shadow-sm ${t.is_active ? "" : "opacity-60"}`}>
             <div className="flex gap-3">
-              <div className="w-24 shrink-0" dangerouslySetInnerHTML={{ __html: qrs[i] }} />
+              <div className="w-24 shrink-0 [&_svg]:w-full [&_svg]:h-auto" dangerouslySetInnerHTML={{ __html: qrs[i] }} />
               <div className="min-w-0">
-                <p className="text-xs text-stone-500">Kod {t.code}</p>
-                <p className="mt-1 break-all font-mono text-[11px] text-stone-600 select-all">{tableUrl(base, t.code)}</p>
+                <p className="text-xs text-stone-500">Meja {t.label} · {t.is_active ? "Aktif" : "Tidak aktif"} · {t.code}</p>
+                <p className="mt-1 break-all font-mono text-xs text-stone-600 select-all">{tableUrl(base, t.code)}</p>
                 <a href={`/admin/nfc/sticker?kod=${t.code}`} download className="mt-2 inline-block text-xs font-medium text-orange-600 underline">
-                  Muat turun sticker
+                  Muat turun pelekat
                 </a>
               </div>
             </div>

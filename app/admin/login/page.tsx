@@ -4,13 +4,13 @@ import Notice from "@/components/Notice";
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   return (
-    <main className="flex min-h-dvh items-center justify-center p-6">
+    <main className="bm-entry">
       <form action={signIn} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow">
-        <h1 className="mb-1 text-xl font-bold">Log masuk admin</h1>
-        <p className="mb-5 text-sm text-stone-500">Urus menu kedai anda.</p>
+        <img src="/binamenu-icon.svg" width="44" height="44" alt="BinaMenu" /><h1>Log masuk kedai</h1>
+        <p className="mb-5 text-sm text-stone-500">Akses untuk pemilik dan kru restoran.</p>
         <Notice error={error} />
         <label className="mb-3 block text-sm font-medium">
-          Emel
+          E-mel
           <input name="email" type="email" required autoComplete="email" className="input mt-1" />
         </label>
         <label className="mb-5 block text-sm font-medium">
@@ -18,7 +18,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <input name="password" type="password" required autoComplete="current-password" className="input mt-1" />
         </label>
         <button className="btn-primary w-full">Log masuk</button>
-      </form>
+      <a className="mt-3 block py-3 text-center text-sm font-semibold text-emerald-800" href="/">Kembali ke BinaMenu</a></form>
     </main>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { focusSheet } from "./focusSheet";
 import { useState } from "react";
 import { formatPrice } from "@/lib/format";
 import { chosenOptions, lineKey, missingGroups, unitPrice, type Selection } from "@/lib/options";
@@ -40,7 +41,7 @@ export default function ItemSheet({ item, canOrder, onAdd, onClose }: Props) {
 
   return (
     <div className="m-sheet-bg" onClick={onClose}>
-      <div className="m-sheet m-sheet-tall" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={item.name}>
+      <div className="m-sheet m-sheet-tall" onClick={(e) => e.stopPropagation()} role="dialog" tabIndex={-1} ref={focusSheet}  onKeyDown={e => { if (e.key === "Escape") onClose(); }} aria-label={item.name}>
         <div className="m-sheet-scroll">
           {item.image_url && (
             // eslint-disable-next-line @next/next/no-img-element

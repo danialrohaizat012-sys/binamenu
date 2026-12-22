@@ -1,3 +1,4 @@
+import ConfirmDelete from "@/components/ConfirmDelete";
 import Link from "next/link";
 import OptionsEditor from "@/components/OptionsEditor";
 import type { Category, MenuItem } from "@/lib/types";
@@ -68,7 +69,7 @@ export default function ItemForm({ item, categories }: { item?: MenuItem; catego
         </div>
 
         <div className="flex gap-2 pt-2">
-          <button className="btn-primary">Simpan</button>
+          <button className="btn-primary">Simpan item</button>
           <Link href="/admin" className="btn-secondary">
             Batal
           </Link>
@@ -78,7 +79,7 @@ export default function ItemForm({ item, categories }: { item?: MenuItem; catego
       {item && (
         <form action={deleteItem}>
           <input type="hidden" name="id" value={item.id} />
-          <button className="btn-danger">Padam item ini</button>
+          <ConfirmDelete message="Padam item ini? Tindakan ini tidak boleh dibatalkan." />
         </form>
       )}
     </div>

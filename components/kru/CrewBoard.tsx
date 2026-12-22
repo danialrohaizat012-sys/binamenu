@@ -165,10 +165,10 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex rounded-full bg-white p-1 shadow-sm ring-1 ring-stone-200">
-          <button onClick={() => setTab("baru")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "baru" ? "bg-[#0f2347] text-white" : "text-stone-600"}`}>
+          <button aria-pressed={tab === "baru"} onClick={() => setTab("baru")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "baru" ? "bg-[#0f2347] text-white" : "text-stone-600"}`}>
             Baru ({fresh.length})
           </button>
-          <button onClick={() => setTab("selesai")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "selesai" ? "bg-[#0f2347] text-white" : "text-stone-600"}`}>
+          <button aria-pressed={tab === "selesai"} onClick={() => setTab("selesai")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "selesai" ? "bg-[#0f2347] text-white" : "text-stone-600"}`}>
             Baru selesai ({done.length})
           </button>
         </div>
@@ -190,8 +190,8 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
         <>
           {fresh.length === 0 && (
             <div className="rounded-2xl bg-white p-10 text-center text-stone-500 shadow-sm">
-              <p className="text-lg font-semibold text-stone-700">Tiada pesanan baru</p>
-              <p className="mt-1 text-sm">Pesanan dari meja akan muncul di sini dengan bunyi loceng.</p>
+              <p className="text-lg font-semibold text-stone-700">{conn === "offline" ? "Sambungan terputus" : "Tiada pesanan baharu"}</p>
+              <p className="mt-1 text-sm">{conn === "offline" ? "Sambungkan semula internet untuk menyemak pesanan." : soundOn ? "Loceng akan berbunyi apabila pesanan diterima." : "Hidupkan loceng untuk mendengar pesanan baharu."}</p>
             </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

@@ -35,3 +35,30 @@ body {
     @apply inline-flex items-center justify-center rounded-lg px-4 py-2 font-medium text-red-600 hover:bg-red-50;
   }
 }
+
+.bm-entry{min-height:100dvh;display:grid;place-items:center;padding:20px;background:linear-gradient(140deg,#e2f5eb,#fafaf9 70%);color:#102d29}
+.bm-entry> *{width:min(100%,26rem);background:white;padding:clamp(22px,5vw,36px);border:1px solid #dde7e1;border-radius:24px;box-shadow:0 20px 60px #112e2110}
+.bm-entry h1{font-size:1.85rem;letter-spacing:-.04em;font-weight:800;margin:18px 0 6px}
+.bm-entry p{line-height:1.6;color:#51625c}
+.btn-primary,.btn-secondary,.btn-danger,.input{min-height:44px;border-radius:12px}
+.btn-primary{background:#006943}
+.btn-primary:hover{background:#005334}
+button:not(:disabled){cursor:pointer}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:3px solid #2684c7;outline-offset:3px}
+@media screen {
+ .staff-shell{background:#f4f7f6;color:#192f2d}
+ .staff-shell header form,.staff-shell header select{max-width:100%}
+ .staff-shell header nav{display:flex;gap:4px;flex-wrap:wrap}
+ .staff-shell header nav a,.staff-shell header button{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:600}
+ .staff-shell header nav a[aria-current],.staff-shell header nav a:hover{background:#daf5e8;color:#084d34}
+ .staff-shell main h1{letter-spacing:-.035em}
+ .staff-shell main :is(button,input:not([type=checkbox],[type=radio]),select){min-height:44px}
+ .staff-shell main :is(input,select,textarea){max-width:100%;min-width:0}
+ .staff-shell main :is(p,h1,h2,h3){overflow-wrap:anywhere}
+ @media(max-width:768px){.staff-shell header nav{order:3;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .staff-shell header nav a{justify-content:center;text-align:center;padding:3px;font-size:13px}
+ .staff-shell header form:first-child,.staff-shell header span:first-child{max-width:65%;overflow-wrap:anywhere}
+ .staff-shell main :is(input,select,textarea){font-size:16px}}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
