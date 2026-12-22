@@ -62,3 +62,16 @@ button:disabled{cursor:not-allowed}
  .staff-shell main :is(input,select,textarea){font-size:16px}}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+@media screen {
+ .staff-shell main a:is([download],.underline),.o-waiter-bar a,.m-foot a {
+   display:inline-flex;align-items:center;min-height:44px;max-width:100%;overflow-wrap:anywhere
+ }
+ .staff-shell main a[download]{font-size:14px;color:#9a3412}
+ .staff-shell main label:has(input[type="checkbox"]){min-height:44px}
+ .m-sheet-bg [role="dialog"]:focus{outline:none}
+ body:has(.m-sheet-bg){overflow:hidden}
+}
+
+.m-root .o-waiter-bar{padding-block:0}
+.m-root:has(.o-waiter-bar) .m-bar{top:44px}
