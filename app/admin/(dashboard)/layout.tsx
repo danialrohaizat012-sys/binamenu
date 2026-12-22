@@ -10,7 +10,7 @@ const links = [
   { href: "/admin/categories", label: "Kategori" },
   { href: "/admin/nfc", label: "Meja & NFC" },
   { href: "/admin/laporan", label: "Laporan" },
-  { href: "/admin/settings", label: "Tetapan kedai" },
+  { href: "/admin/settings", label: "Tetapan" },
 ];
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -19,19 +19,21 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (outlet && outlet.role !== "owner") redirect("/kru");
 
   return (
-    <div className="staff-shell min-h-dvh">
+    <div className="staff-shell owner-shell min-h-dvh">
       <header className="border-b border-stone-200 bg-white print:hidden">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
-          {outlet ? <OutletSwitcher outlets={outlets.filter((o) => o.role === "owner")} current={outlet.id} action={switchOutlet} /> : <span className="font-bold">Bina Menu</span>}
+          <div className="bm-logo"><img width="32" height="32" src="/binamenu-icon.svg" alt=""/>BinaMenu</div><div className="bm-store">{outlet ? <OutletSwitcher outlets={outlets.filter((o) => o.role === "owner")} current={outlet.id} action={switchOutlet} /> : <span className="font-bold">Bina Menu</span>}{outlet && <small>{outlet.plan}</small>}</div>
           <nav aria-label="Pengurusan kedai" className="flex flex-wrap gap-4 text-sm">
-            {links.map((l) => (
+            {links.map((l,i) => (
               <Link key={l.href} href={l.href} className="text-stone-600 hover:text-orange-600">
-                {l.label}
+                <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={["M5 3h14v18H5z M9 8h6M9 12h6M9 16h3","M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z","M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3z M14 14h3v3h4v4M14 20v1M21 14v.5","M4 19v-5m5 5V9m5 10V5m5 14V8","M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z"][i]}/>
+                </svg>{l.label}
               </Link>
             ))}
             {(outlet?.plan === "smart" || outlet?.plan === "pro") && (
               <a href="/kru" target="_blank" className="text-stone-600 hover:text-orange-600">
-                Skrin kru ↗
+                <span aria-hidden="true">↗</span> Skrin kru
               </a>
             )}
           </nav>

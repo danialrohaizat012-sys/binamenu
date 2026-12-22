@@ -75,3 +75,63 @@ button:disabled{cursor:not-allowed}
 
 .m-root .o-waiter-bar{padding-block:0}
 .m-root:has(.o-waiter-bar) .m-bar{top:44px}
+
+@media screen{
+.staff-shell,.bm-entry{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#172134;background:#f7f8fa}
+.bm-entry{background:radial-gradient(ellipse at top,#fff0e7,transparent 65%),#f7f8fa}
+.bm-entry a:not(.btn-primary){color:#ad3010}
+.staff-shell .btn-primary,.bm-entry .btn-primary{background:#cf340e;box-shadow:inset 0 1px #ffffff26,0 2px 4px #431c1012}
+.staff-shell .btn-primary:hover,.bm-entry .btn-primary:hover{background:#ac2b09}
+.staff-shell :is(.btn-primary,.btn-secondary),.bm-entry .btn-primary{border-radius:10px;font-size:14px;font-weight:700;text-align:center}
+.staff-shell main :is(section,form).bg-white{border:1px solid #e3e7eb;box-shadow:0 2px 4px #18243a04}
+.owner-shell header>div{gap:18px}
+.bm-logo,.bm-store,.bm-heading{display:flex;align-items:center;gap:10px}
+.bm-logo{font-size:21px;font-weight:800;letter-spacing:-.055em}
+.bm-store{font-size:14px;min-width:0;overflow-wrap:anywhere}
+.bm-store small{font-weight:800;text-transform:uppercase;color:#92340e;background:#ffede2;border-radius:6px;padding:3px 7px;letter-spacing:.05em}
+.owner-shell header nav a{gap:10px;color:#475469}
+.owner-shell header nav a:is([aria-current],:hover){background:#fff0e8;color:#ad300e}
+.owner-shell main{max-width:1050px;padding:clamp(18px,4vw,48px) clamp(16px,4vw,44px)}
+.bm-heading{flex-wrap:wrap;margin-bottom:24px}
+.bm-heading h1{font-size:30px;font-weight:800;margin-right:auto}
+.bm-counts{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #e2e6ec;background:white;border-radius:16px;padding:20px 0;margin-bottom:22px}
+.bm-counts div{padding-inline:clamp(10px,2vw,28px)}
+.bm-counts div+div{border-left:1px solid #e2e6ec}
+.bm-counts dt{font-weight:600;font-size:14px;color:#526074}
+.bm-counts dd{font-size:28px;letter-spacing:-.04em;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.bm-counts dt:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#77859a}
+.bm-counts div:nth-child(2) dt:before{background:#0a946a}
+.bm-counts div:last-child dt:before{background:#eb8520}
+.bm-start{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(22px,4vw,48px);border-radius:18px;background:linear-gradient(110deg,#fff 40%,#fff5ed);border:1px solid #e2e6ec;margin-bottom:24px}
+.bm-start small{color:#ae300d;font-weight:800;font-size:11px;letter-spacing:.12em}
+.bm-start h2{font-size:clamp(21px,2.4vw,29px);font-weight:800;letter-spacing:-.045em;margin:8px 0}
+.bm-start p{max-width:46ch;line-height:1.65;color:#516076;font-size:15px;margin-bottom:22px}
+.bm-start svg{width:32%;max-width:235px;flex-shrink:0}
+}
+@media screen and (min-width:900px){
+.owner-shell{padding-left:244px}
+.owner-shell header{position:fixed;inset:0 auto 0 0;width:244px;border-right:1px solid #e4e7ed;overflow-y:auto}
+.owner-shell header>div{min-height:100%;flex-flow:column;align-items:stretch;padding:26px 16px}
+.bm-logo{padding:0 8px 10px}
+.bm-store{flex-wrap:wrap;padding:14px 10px;border-block:1px solid #edf0f3}
+.bm-store select{width:100%}
+.owner-shell header nav{flex-direction:column}
+.owner-shell header nav a{padding-inline:14px}
+.owner-shell header>div>form{margin:auto 0 0;border-top:1px solid #edf0f3;padding-top:12px}
+}
+@media screen and (max-width:899px){
+.owner-shell header>div{gap:6px 12px}
+.owner-shell header .bm-store{order:2;width:100%}
+.owner-shell header nav{display:grid;grid-template-columns:repeat(3,1fr);order:3;width:100%}
+.owner-shell header nav a{justify-content:center;font-size:13px;gap:4px;padding:3px}
+.owner-shell header nav svg,.owner-shell header nav a>span{display:none}
+}
+@media screen and (max-width:640px){
+.bm-start svg{display:none}
+.bm-counts dt{font-size:12px}
+.bm-counts dd{font-size:23px}
+.bm-heading h1{width:100%}
+.bm-heading .btn-secondary:only-of-type{width:auto}
+.bm-heading a{flex:1;padding:8px;font-size:13px!important}
+.bm-start .btn-primary{width:100%}
+}

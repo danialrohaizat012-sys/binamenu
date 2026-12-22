@@ -6,30 +6,41 @@ import { toggleAvailable } from "../actions";
 
 export default async function AdminMenuPage() {
   const { supabase, outlet } = await requireOwner();
-  const [{ data: categories }, { data: items }] = await Promise.all([
+  const [{ data: categories, error: categoryError }, { data: items, error: itemError }] = await Promise.all([
     supabase.from("categories").select("*").eq("outlet_id", outlet.id).order("sort_order").order("name"),
     supabase.from("menu_items").select("*").eq("outlet_id", outlet.id).order("sort_order").order("name"),
   ]);
+  if (categoryError || itemError) return <p role="alert">Menu tidak dapat dimuatkan. <a className="underline" href="/admin">Cuba lagi</a></p>;
   const cats = (categories ?? []) as Category[];
   const all = (items ?? []) as MenuItem[];
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between gap-3">
-        <div><h1 className="text-2xl font-bold">Menu</h1><p className="mt-1 text-sm text-stone-600">{cats.length} kategori · {all.length} item · {all.filter(item => !item.is_available).length} habis</p></div>
-        {cats.length > 0 && (
-          <Link href="/admin/items/new" className="btn-primary">
-            + Tambah item
-          </Link>
-        )}
+      <div className="bm-heading">
+        <h1>Menu</h1>
+        <Link href={"/m/" + outlet.slug} className="btn-secondary" target="_blank">Lihat menu ↗</Link>
+        {cats.length > 0 && <Link href="/admin/items/new" className="btn-primary">+ Tambah item</Link>}
       </div>
-
-      {cats.length === 0 && (
-        <p className="rounded-xl bg-white p-6 text-stone-600">
-          Mula dengan <Link href="/admin/categories" className="text-orange-600 underline">tambah kategori</Link> (cth. Makanan, Minuman).
-        </p>
-      )}
-
+      <dl className="bm-counts">
+        <div><dt>Jumlah item</dt><dd>{all.length}</dd></div>
+        <div><dt>Tersedia</dt><dd>{all.filter(item => item.is_available).length}</dd></div>
+        <div><dt>Habis</dt><dd>{all.filter(item => !item.is_available).length}</dd></div>
+      </dl>
+      {all.length === 0 && <section className="bm-start">
+        <div>
+          <small>LANGKAH {cats.length ? "2" : "1"} DARIPADA 2</small>
+          <h2>{cats.length ? "Tambah hidangan pertama" : "Sediakan menu pertama"}</h2>
+          <p>{cats.length ? "Masukkan nama, harga dan gambar hidangan. Semak paparan pelanggan selepas menyimpan." : "Mulakan dengan kategori seperti Nasi, Lauk atau Minuman. Kemudian masukkan hidangan dan harga."}</p>
+          <Link className="btn-primary" href={cats.length ? "/admin/items/new" : "/admin/categories"}>{cats.length ? "Tambah item" : "Tambah kategori"} →</Link>
+        </div>
+        <svg aria-hidden="true" viewBox="0 0 230 174" width="230">
+          <circle cx="117" cy="89" r="81" fill="#ffe2d3"/>
+          <g transform="rotate(-8 110 80)"><rect x="54" y="24" width="115" height="140" rx="14" fill="#efad91"/><rect x="54" y="18" width="115" height="140" rx="14" fill="white" stroke="#fbcdb9"/>
+          <path d="M71 38h51" stroke="#242e40" strokeWidth="7" strokeLinecap="round"/>
+          {[54,86,118].map(y=><g key={y}><rect x="69" y={y} width="24" height="24" rx="7" fill="#ffe6d9"/><path d={`M103 ${y+7}h47m-47 9h25`} stroke="#b0b9c6" strokeWidth="5" strokeLinecap="round"/></g>)}</g>
+          <circle cx="164" cy="126" r="26" fill="#e53b13"/><path d="M153 126h22m-11-11v22" stroke="white" strokeWidth="4" strokeLinecap="round"/>
+        </svg>
+      </section>}
       <div className="space-y-6">
         {cats.map((cat) => {
           const catItems = all.filter((i) => i.category_id === cat.id);
