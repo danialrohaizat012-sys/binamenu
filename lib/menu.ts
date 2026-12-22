@@ -36,4 +36,4 @@ export async function getOutletMenu(supabase: SupabaseClient, slug: string) {
   return outletMenu(supabase, outlet as Outlet);
 }
 
-export const canOrder = (plan: Plan) => plan === "smart";
+export const canOrder = (plan: Plan) => plan === "smart" || plan === "pro";

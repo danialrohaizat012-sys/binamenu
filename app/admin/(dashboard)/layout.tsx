@@ -29,7 +29,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                 {l.label}
               </Link>
             ))}
-            {outlet?.plan === "smart" && (
+            {(outlet?.plan === "smart" || outlet?.plan === "pro") && (
               <a href="/kru" target="_blank" className="text-stone-600 hover:text-orange-600">
                 Skrin kru ↗
               </a>

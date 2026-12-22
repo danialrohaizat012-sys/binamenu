@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 type Props = {
   number: number;
+  web?: boolean;
   tableLabel: string;
   checkStatus?: () => Promise<string | null>;
   doneHref?: string;
@@ -16,7 +17,7 @@ const TEXT: Record<string, { title: string; sub: string }> = {
   batal: { title: "Sila tanya kru", sub: "Pesanan ini tidak dapat diteruskan." },
 };
 
-export default function OrderSent({ number, tableLabel, checkStatus, doneHref, onClose }: Props) {
+export default function OrderSent({ web, number, tableLabel, checkStatus, doneHref, onClose }: Props) {
   const [status, setStatus] = useState("baru");
 
   // Semak status setiap 8 saat sehingga siap atau batal (maksimum 45 minit)
@@ -45,9 +46,9 @@ export default function OrderSent({ number, tableLabel, checkStatus, doneHref, o
         <div className="m-sheet-body">
           <div className="o-sent-icon" data-status={status} aria-hidden="true">{status === "batal" ? "!" : "✓"}</div>
           <h3>{doneHref ? "Order dihantar ke kru" : t.title}</h3>
-          <p className="m-sheet-desc">{doneHref ? `Meja ${tableLabel} · pesanan #${number}` : t.sub}</p>
+          <p className="m-sheet-desc">{doneHref ? `Meja ${tableLabel} · pesanan #${number}` : web && status==="siap" ? "Sila rujuk restoran untuk butiran lanjut." : t.sub}</p>
           <div className="o-sent-meta">
-            <span>Meja {tableLabel}</span>
+            <span>{!web && "Meja "}{tableLabel}</span>
             <span>#{number}</span>
           </div>
           {doneHref ? (

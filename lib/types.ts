@@ -1,4 +1,4 @@
-export type Plan = "lite" | "smart";
+export type Plan = "lite" | "smart" | "pro";
 
 // Satu kedai. Butiran paparan menu disimpan terus pada outlet.
 export type Outlet = {
@@ -14,6 +14,8 @@ export type Outlet = {
   theme_color: string;
   template: string;
   plan: Plan;
+  pickup: boolean; delivery: boolean; reservations: boolean;
+  trial_days: number | null; trial_start: string | null;
   is_active: boolean;
 };
 
@@ -74,6 +76,7 @@ export type Order = {
   id: string;
   outlet_id: string;
   number: number;
+  web_details?: {kind:string; customer:string; phone:string; address:string|null; scheduled:string|null; guests:number|null} | null;
   table_id: string | null;
   table_label: string;
   source: "pelanggan" | "pelayan";

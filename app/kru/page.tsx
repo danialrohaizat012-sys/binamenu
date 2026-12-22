@@ -7,12 +7,12 @@ export const dynamic = "force-dynamic";
 
 export default async function CrewPage() {
   const { supabase, outlet } = await requireStaff();
-  if (!outlet || outlet.plan !== "smart") return null;
+  if (!outlet || !["smart","pro"].includes(outlet.plan)) return null;
   const { data, error } = await supabase
     .from("orders")
-    .select("*, order_items(*)")
+    .select("*, order_items(*), web_details(kind,customer,phone,address,scheduled,guests)")
     .eq("outlet_id", outlet.id)
-    .gte("created_at", startOfTodayMyt().toISOString())
+    .or("status.eq.baru,created_at.gte."+startOfTodayMyt().toISOString())
     .order("created_at");
   return <CrewBoard key={outlet.id} outletId={outlet.id} initial={(data ?? []) as Order[]} loadError={error?.message ?? null} />;
 }
