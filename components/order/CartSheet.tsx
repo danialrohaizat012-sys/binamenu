@@ -8,6 +8,7 @@ import type { CartLine } from "@/lib/types";
 type Props = {
   lines: CartLine[];
   total: number;
+  web?: boolean;
   tableLabel: string;
   mode: "pelanggan" | "pelayan";
   onQty: (key: string, quantity: number) => void;
@@ -15,7 +16,7 @@ type Props = {
   onClose: () => void;
 };
 
-export default function CartSheet({ lines, total, tableLabel, mode, onQty, onSubmit, onClose }: Props) {
+export default function CartSheet({ web, lines, total, tableLabel, mode, onQty, onSubmit, onClose }: Props) {
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +36,7 @@ export default function CartSheet({ lines, total, tableLabel, mode, onQty, onSub
           <div className="m-sheet-body">
             <div className="m-sheet-top">
               <h3>{mode === "pelayan" ? `Order Meja ${tableLabel}` : "Pesanan anda"}</h3>
-              <span className="o-table">Meja {tableLabel}</span>
+              <span className="o-table">{!web && "Meja "}{tableLabel}</span>
             </div>
             {lines.length === 0 && <p className="m-sheet-desc">Troli kosong. Tekan item untuk tambah.</p>}
             <ul className="o-lines">
@@ -63,7 +64,7 @@ export default function CartSheet({ lines, total, tableLabel, mode, onQty, onSub
                 <input value={note} onChange={(e) => setNote(e.target.value.slice(0, 200))} placeholder="cth. hidang air dulu" />
               </label>
             )}
-            {mode === "pelanggan" && lines.length > 0 && <p className="o-hint">Bayar di kaunter seperti biasa.</p>}
+            {mode === "pelanggan" && lines.length > 0 && <p className="o-hint">{web ? "Bayar terus kepada restoran. Caj penghantaran jika ada akan disahkan oleh kru." : "Bayar di kaunter seperti biasa."}</p>}
             {error && <p className="o-error" role="alert">{error}</p>}
           </div>
         </div>

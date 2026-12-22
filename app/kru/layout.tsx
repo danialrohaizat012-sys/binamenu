@@ -28,7 +28,7 @@ export default async function CrewLayout({ children }: { children: React.ReactNo
       <main className="mx-auto max-w-6xl px-4 py-5">
         {!outlet ? (
           <NotRegistered email={user.email ?? ""} />
-        ) : outlet.plan !== "smart" ? (
+        ) : !["smart","pro"].includes(outlet.plan) ? (
           <p className="rounded-xl bg-white p-6 text-stone-600">Skrin kru dan pesanan dari meja tersedia dalam pelan Smart.</p>
         ) : (
           children

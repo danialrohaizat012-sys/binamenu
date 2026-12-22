@@ -1,3 +1,4 @@
+import ProSettings from "@/components/ProSettings";
 import Notice from "@/components/Notice";
 import { requireOwner } from "@/lib/staff";
 import { TEMPLATES } from "@/lib/templates";
@@ -22,8 +23,9 @@ export default async function SettingsPage({
       <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl bg-white p-4 text-sm shadow-sm">
         <span>Pelan semasa:</span>
         <span className="rounded-full bg-emerald-100 px-3 py-1 font-bold text-emerald-800 capitalize">{plan}</span>
-        <span className="text-stone-500">{plan === "smart" ? "RM69/bulan · menu + pesanan dari meja" : "RM29/bulan · menu digital. Pesanan dari meja dibuka dalam pelan Smart; hubungi BinaLab untuk naik taraf."}</span>
+        <span className="text-stone-500">{plan === "pro" ? (s.trial_days ? "Percubaan Pro · " + s.trial_days + " hari · " + (s.trial_start ? "Mula " + new Date(s.trial_start).toLocaleDateString("ms-MY",{timeZone:"Asia/Kuala_Lumpur"}) : "Belum bermula") : "RM99/bulan · Pro") : plan === "smart" ? "RM69/bulan · menu + pesanan dari meja" : "RM29/bulan · menu digital. Pesanan dari meja dibuka dalam pelan Smart; hubungi BinaLab untuk naik taraf."}</span>
       </div>
+      {plan === "pro" && <ProSettings settings={s} />}
       <form action={saveSettings} className="space-y-4 rounded-xl bg-white p-5 shadow-sm">
         <input type="hidden" name="current_logo_url" value={s.logo_url ?? ""} />
         <label className="block text-sm font-medium">

@@ -106,7 +106,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
           {ordering.doneHref && <a href={ordering.doneHref}>Tukar meja</a>}
         </div>
       )}
-      <header className="m-hero">
+      {(settings.plan !== "pro" || (table && !ordering?.web)) && <header className="m-hero">
         {settings.logo_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={settings.logo_url} alt={settings.name} className="m-logo" />
@@ -116,8 +116,8 @@ export default function MenuView({ settings, categories, items, table, ordering 
         <h1 className="m-title">{settings.name}</h1>
         {settings.tagline && <p className="m-tagline">{settings.tagline}</p>}
         {settings.opening_hours && <p className="m-hours">{settings.opening_hours}</p>}
-        {table && <span className="m-table">Meja {table.label}</span>}
-      </header>
+        {table && <span className="m-table">{!ordering?.web && "Meja "}{table.label}</span>}
+      </header>}
 
       <div className="m-bar">
         <input
@@ -204,6 +204,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
         <CartSheet
           lines={cart.lines}
           total={cart.total}
+          web={ordering?.web}
           tableLabel={table.label}
           mode={ordering.mode}
           onQty={cart.setQty}
@@ -215,6 +216,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
       {sent && table && (
         <OrderSent
           number={sent.number}
+          web={ordering?.web}
           tableLabel={table.label}
           checkStatus={checkStatus}
           doneHref={ordering?.mode === "pelayan" ? ordering.doneHref : undefined}

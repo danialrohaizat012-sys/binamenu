@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export default async function WaiterTablesPage() {
   const { supabase, outlet } = await requireStaff();
-  if (!outlet || outlet.plan !== "smart") return null;
+  if (!outlet || !["smart","pro"].includes(outlet.plan)) return null;
   const { data: tables } = await supabase
     .from("dining_tables")
     .select("*")

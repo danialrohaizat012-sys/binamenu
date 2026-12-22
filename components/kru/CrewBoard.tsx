@@ -66,9 +66,9 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
   const refresh = useCallback(async () => {
     const { data, error } = await supabase
       .from("orders")
-      .select("*, order_items(*)")
+      .select("*, order_items(*), web_details(kind,customer,phone,address,scheduled,guests)")
       .eq("outlet_id", outletId)
-      .gte("created_at", startOfTodayMyt().toISOString())
+      .or("status.eq.baru,created_at.gte."+startOfTodayMyt().toISOString())
       .order("created_at");
     if (error) {
       setConn((c) => (navigator.onLine ? c : "offline"));
@@ -85,7 +85,7 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
       .on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: `outlet_id=eq.${outletId}` }, async (payload) => {
         const id = (payload.new as { id?: string })?.id;
         if (!id) return;
-        const { data } = await supabase.from("orders").select("*, order_items(*)").eq("id", id).maybeSingle();
+        const { data } = await supabase.from("orders").select("*, order_items(*), web_details(kind,customer,phone,address,scheduled,guests)").eq("id", id).maybeSingle();
         if (data) merge([data as Order]);
       })
       .subscribe((status) => setConn(status === "SUBSCRIBED" ? "live" : navigator.onLine ? "polling" : "offline"));
@@ -201,7 +201,7 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
                 <article key={o.id} className={`flex flex-col rounded-2xl bg-white shadow-sm ring-2 ${mins >= 10 ? "ring-red-400" : "ring-transparent"}`}>
                   <header className="flex items-start justify-between gap-2 border-b border-stone-100 px-4 pt-4 pb-3">
                     <div>
-                      <p className="text-3xl leading-none font-extrabold text-[#0f2347]">Meja {o.table_label}</p>
+                      <p className="text-3xl leading-none font-extrabold text-[#0f2347]">{o.table_id && "Meja "}{o.table_label}</p>
                       <p className="mt-1 text-xs text-stone-500">
                         #{o.number} · {timeMyt(o.created_at)} · {o.source === "pelayan" ? "Pelayan" : "Pelanggan"}
                       </p>
@@ -210,6 +210,7 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
                       {mins === 0 ? "Baru" : `${mins} min`}
                     </span>
                   </header>
+                  {o.web_details && <div className="bg-amber-50 p-4 text-sm"><strong>{o.web_details.customer} · <a href={"tel:"+o.web_details.phone}>{o.web_details.phone}</a></strong><p>{o.web_details.address}</p>{o.web_details.guests && <p>{o.web_details.guests} tetamu</p>}<p>{o.web_details.scheduled ? new Date(o.web_details.scheduled).toLocaleString("ms-MY",{timeZone:"Asia/Kuala_Lumpur"}) : "Segera"}</p><small>Hubungi pelanggan untuk pengesahan.</small></div>}
                   <ul className="flex-1 space-y-2 px-4 py-3">
                     {o.order_items.map((it) => (
                       <li key={it.id} className="text-[15px]">
@@ -239,7 +240,7 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
           <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white shadow-sm">
             {done.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
-                <span className="w-24 font-bold text-[#0f2347]">Meja {o.table_label}</span>
+                <span className="w-24 font-bold text-[#0f2347]">{o.table_id && "Meja "}{o.table_label}</span>
                 <span className="text-sm text-stone-500">#{o.number} · {timeMyt(o.created_at)}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">{o.order_items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</span>
                 <button onClick={() => setStatus(o, "baru")} className="text-sm font-semibold text-stone-500 hover:text-stone-900">Buka semula</button>
