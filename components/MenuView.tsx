@@ -24,6 +24,7 @@ type Props = {
 // Struktur sama untuk semua template; rupa setiap template ditentukan
 // oleh app/menu-templates.css melalui atribut data-template.
 export default function MenuView({ settings, categories, items, table, ordering }: Props) {
+  const [available,setAvailable]=useState(false);
   const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [selected, setSelected] = useState<MenuItem | null>(null);
@@ -41,12 +42,12 @@ export default function MenuView({ settings, categories, items, table, ordering 
         category,
         items: items.filter(
           (item) =>
-            item.category_id === category.id &&
+            item.category_id === category.id && (!available || item.is_available) &&
             (!q || item.name.toLowerCase().includes(q) || item.description?.toLowerCase().includes(q)),
         ),
       }))
       .filter((s) => s.items.length > 0);
-  }, [categories, items, query]);
+  }, [categories, items, query, available]);
 
   // Tandakan kategori yang sedang dilihat semasa scroll
   useEffect(() => {
@@ -96,7 +97,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
 
   const web = settings.plan === "pro" && (!table || ordering?.web);
   const featured = web && !query ? items.filter(i=>i.is_available && i.is_popular && i.image_url).slice(0,3) : [];
-  const currentId = activeId ?? sections[0]?.category.id;
+  const currentId = sections.find(s=>s.category.id===activeId)?.category.id ?? sections[0]?.category.id;
   const template = getTemplate(settings.template);
   const brand = settings.theme_color || template.defaultColor;
 
@@ -128,7 +129,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
         </button>)}
       </div>}
       {(items.length > 0 || query) && <div className="m-bar">
-        <input
+        <div className="menu-search-row"><input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -136,6 +137,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
           aria-label="Cari menu"
           className="m-search"
         />
+        {items.some(i=>!i.is_available)&&<button type="button" className="available-only" aria-pressed={available} onClick={()=>setAvailable(v=>!v)}>{available?"✓ ":""}Tersedia</button>}</div>
         <nav aria-label="Kategori menu" ref={navRef} className="m-chips no-scrollbar">
           {sections.map(({ category }) => (
             <a key={category.id} href={`#cat-${category.id}`} data-cat={category.id} aria-current={currentId === category.id ? "location" : undefined} data-active={currentId === category.id || undefined} className="m-chip">
@@ -146,14 +148,15 @@ export default function MenuView({ settings, categories, items, table, ordering 
       </div>}
 
       <main className="m-main">
+        {(query||available)&&sections.length>0&&<p role="status" className="menu-results">{sections.reduce((sum,s)=>sum+s.items.length,0)} hidangan <button onClick={()=>{setQuery("");setAvailable(false)}}>Lihat semua</button></p>}
         {sections.length === 0 && <div className="m-empty" role="status">
-          <h2 className="text-lg font-bold">{query ? "Tiada padanan" : "Menu belum tersedia"}</h2>
-          {query ? <button type="button" className="mt-3 min-h-11 px-4 underline" onClick={() => setQuery("")}>Kosongkan carian</button>
+          <h2 className="text-lg font-bold">{query ? "Tiada padanan" : available ? "Tiada hidangan tersedia" : "Menu belum tersedia"}</h2>
+          {query || available ? <button type="button" className="mt-3 min-h-11 px-4 underline" onClick={() => {setQuery("");setAvailable(false)}}>Lihat semua hidangan</button>
             : <p className="mt-2">{table ? "Sila tanya kru untuk melihat menu atau membuat pesanan." : "Sila semak semula nanti."}</p>}
         </div>}
         {sections.map(({ category, items }) => (
           <section key={category.id} id={`cat-${category.id}`} className="m-section">
-            <h2 className="m-cat">{category.name}</h2>
+            <h2 className="m-cat">{category.name} <small>{items.length}</small></h2>
             <ul className="m-items">
               {items.map((item) => {
                 const inCart = canOrder ? cart.qtyOf(item.id) : 0;
@@ -204,7 +207,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
       {canOrder && cart.count > 0 && !cartOpen && !selected && !sent && (
         <button type="button" className="o-cartbar" onClick={() => setCartOpen(true)}>
           <span className="o-count">{cart.count}</span>
-          <span>Lihat pesanan</span>
+          <span>{table && !web ? "Meja "+table.label+" · " : ""}Lihat pesanan</span>
           <b>{formatPrice(cart.total)}</b>
         </button>
       )}

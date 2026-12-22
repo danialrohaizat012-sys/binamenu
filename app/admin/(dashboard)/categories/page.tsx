@@ -1,3 +1,4 @@
+import SaveButton from "@/components/SaveButton";
 import ConfirmDelete from "@/components/ConfirmDelete";
 import Notice from "@/components/Notice";
 import { requireOwner } from "@/lib/staff";
@@ -24,7 +25,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
           Susunan
           <input name="sort_order" type="number" defaultValue={categories.length + 1} className="input mt-1" />
         </label>
-        <button className="btn-primary">Tambah</button>
+        <SaveButton className="btn-primary" label="Tambah" />
       </form>
 
       <ul className="space-y-2">
@@ -34,7 +35,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
               <input type="hidden" name="id" value={cat.id} />
               <input name="name" aria-label="Nama kategori" required defaultValue={cat.name} className="input min-w-40 flex-1" />
               <input name="sort_order" type="number" defaultValue={cat.sort_order} className="input w-20" aria-label="Susunan" />
-              <button className="btn-secondary">Simpan</button>
+              <SaveButton className="btn-secondary" label="Simpan" />
             </form>
             <form action={deleteCategory}>
               <input type="hidden" name="id" value={cat.id} />

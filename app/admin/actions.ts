@@ -148,14 +148,16 @@ export async function deleteItem(formData: FormData) {
   redirect("/admin");
 }
 
-export async function toggleAvailable(formData: FormData) {
+export async function toggleAvailable(_previous: string, formData: FormData) {
   const { supabase, outlet } = await requireOwner();
-  await supabase
+  const {data,error} = await supabase
     .from("menu_items")
     .update({ is_available: formData.get("is_available") === "true" })
     .eq("id", String(formData.get("id")))
-    .eq("outlet_id", outlet.id);
+    .eq("outlet_id", outlet.id).select("id").maybeSingle();
+  if(error || !data)return "Gagal menyimpan. Cuba lagi.";
   refreshMenu();
+  return "";
 }
 
 // ---------------- Categories ----------------

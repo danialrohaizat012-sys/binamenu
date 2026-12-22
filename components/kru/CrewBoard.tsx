@@ -158,18 +158,25 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
     setSoundOn(true);
   }
 
+  const [search,setSearch]=useState("");
+  const term=search.trim().toLowerCase();
+  const filtered=(tab==="baru"?fresh:done).filter(o=>
+    [o.table_label,o.table_id?"Meja "+o.table_label:"","#"+o.number,o.web_details?.customer,...o.order_items.map(i=>i.name)]
+      .some(v=>String(v??"").toLowerCase().includes(term)));
+  const late=fresh.filter(o=>minutesSince(o.created_at,now)>=10).length;
   const connText = { live: "Langsung", polling: "Semak setiap 8 saat", offline: "Tiada internet" }[conn];
   const connColor = { live: "bg-emerald-500", polling: "bg-amber-500", offline: "bg-red-500" }[conn];
 
   return (
-    <div className="space-y-4">
+    <div className="crew-board space-y-4">
+      <div className="crew-heading"><h1>Pesanan</h1><span>{fresh.length} menunggu</span>{late>0&&<strong>{late} menunggu ≥ 10 min</strong>}</div>
       <div className="flex flex-wrap items-center gap-3">
         <div className="flex rounded-full bg-white p-1 shadow-sm ring-1 ring-stone-200">
-          <button aria-pressed={tab === "baru"} onClick={() => setTab("baru")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "baru" ? "bg-[#0f2347] text-white" : "text-stone-600"}`}>
+          <button aria-pressed={tab === "baru"} onClick={() => {setTab("baru");setSearch("")}} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "baru" ? "bg-[#0f2347] text-white" : "text-stone-600"}`}>
             Baru ({fresh.length})
           </button>
-          <button aria-pressed={tab === "selesai"} onClick={() => setTab("selesai")} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "selesai" ? "bg-[#0f2347] text-white" : "text-stone-600"}`}>
-            Baru selesai ({done.length})
+          <button aria-pressed={tab === "selesai"} onClick={() => {setTab("selesai");setSearch("")}} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "selesai" ? "bg-[#0f2347] text-white" : "text-stone-600"}`}>
+            Selesai ({done.length})
           </button>
         </div>
         <span className="flex items-center gap-2 text-sm text-stone-600" aria-live="polite">
@@ -180,10 +187,16 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
           onClick={enableSound}
           className={`ml-auto rounded-full px-4 py-2 text-sm font-semibold ${soundOn ? "bg-emerald-100 text-emerald-800" : "bg-amber-400 text-stone-900"}`}
         >
-          {soundOn ? "🔔 Bunyi aktif (uji)" : "🔕 Hidupkan bunyi loceng"}
+          {soundOn ? "Uji loceng" : "Hidupkan loceng"}
         </button>
       </div>
 
+      <div className="ops-tools">
+        <input className="input" type="search" aria-label="Cari pesanan" placeholder="Cari meja, nombor, nama atau hidangan" value={search} onChange={e=>setSearch(e.target.value)}/>
+        {term&&<button onClick={()=>setSearch("")}>Lihat semua ({tab==="baru"?fresh.length:done.length})</button>}
+      </div>
+      {conn==="offline"&&<p role="alert" className="ops-empty">Tiada internet. Status mungkin sudah berubah. Sambung semula sebelum mengemas kini pesanan.</p>}
+      {term&&<p role="status" className="ops-result">{filtered.length} padanan dalam pesanan {tab}. {tab==="baru"&&filtered.length<fresh.length?"Sebahagian pesanan baharu tidak dipaparkan.":""}</p>}
       {error && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
 
       {tab === "baru" && (
@@ -195,7 +208,7 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
             </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {fresh.map((o) => {
+            {filtered.map((o) => {
               const mins = minutesSince(o.created_at, now);
               return (
                 <article key={o.id} className={`flex flex-col rounded-2xl bg-white shadow-sm ring-2 ${mins >= 10 ? "ring-red-400" : "ring-transparent"}`}>
@@ -222,7 +235,7 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
                     {o.note && <li className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Catatan: {o.note}</li>}
                   </ul>
                   <footer className="border-t border-stone-100 p-3">
-                    <button onClick={() => setStatus(o, "siap")} className="w-full rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white hover:bg-emerald-700">
+                    <button disabled={conn==="offline"} aria-label={"Tandakan pesanan #"+o.number+" selesai"} onClick={() => setStatus(o, "siap")} className="w-full rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white hover:bg-emerald-700">
                       Selesai
                     </button>
                   </footer>
@@ -238,12 +251,12 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
           <p className="text-sm text-stone-500">Pesanan yang ditanda selesai dalam 3 jam terakhir. Tekan &quot;Buka semula&quot; jika tersalah tekan.</p>
           {done.length === 0 && <p className="rounded-2xl bg-white p-6 text-center text-stone-500">Tiada pesanan.</p>}
           <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white shadow-sm">
-            {done.map((o) => (
+            {filtered.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                 <span className="w-24 font-bold text-[#0f2347]">{o.table_id && "Meja "}{o.table_label}</span>
                 <span className="text-sm text-stone-500">#{o.number} · {timeMyt(o.created_at)}</span>
                 <span className="min-w-0 flex-1 truncate text-sm">{o.order_items.map((i) => `${i.quantity}× ${i.name}`).join(", ")}</span>
-                <button onClick={() => setStatus(o, "baru")} className="text-sm font-semibold text-stone-500 hover:text-stone-900">Buka semula</button>
+                <button disabled={conn==="offline"} aria-label={"Buka semula pesanan #"+o.number} onClick={() => setStatus(o, "baru")} className="text-sm font-semibold text-stone-500 hover:text-stone-900">Buka semula</button>
               </li>
             ))}
           </ul>

@@ -1,3 +1,4 @@
+import PasswordField from "@/components/PasswordField";
 import { signIn } from "../actions";
 import Notice from "@/components/Notice";
 
@@ -13,10 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           E-mel
           <input name="email" type="email" required autoComplete="email" className="input mt-1" />
         </label>
-        <label className="mb-5 block text-sm font-medium">
-          Kata laluan
-          <input name="password" type="password" required autoComplete="current-password" className="input mt-1" />
-        </label>
+        <PasswordField/>
         <button className="btn-primary w-full">Log masuk</button>
       <a className="mt-3 block py-3 text-center text-sm font-semibold text-emerald-800" href="/">Kembali ke BinaMenu</a></form>
     </main>

@@ -1,3 +1,4 @@
+import SaveButton from "@/components/SaveButton";
 import ConfirmDelete from "@/components/ConfirmDelete";
 import Link from "next/link";
 import OptionsEditor from "@/components/OptionsEditor";
@@ -69,7 +70,7 @@ export default function ItemForm({ item, categories }: { item?: MenuItem; catego
         </div>
 
         <div className="flex gap-2 pt-2">
-          <button className="btn-primary">Simpan item</button>
+          <SaveButton className="btn-primary" label="Simpan item" />
           <Link href="/admin" className="btn-secondary">
             Batal
           </Link>

@@ -22,7 +22,8 @@ export default function Storefront({outlet:s,categories,items}:{outlet:Outlet;ca
    if(!info.customer?.trim()||!/^\d{8,15}$/.test((info.phone||"").replace(/\D/g,"")))return {ok:false,error:"Isi nama dan telefon di atas menu."};
    if(booking && (!info.guests || !info.scheduled))return {ok:false,error:"Isi tarikh, masa dan bilangan tetamu di atas menu."};
    if(info.kind==="delivery" && (info.address?.trim().length??0)<5)return {ok:false,error:"Isi alamat di atas menu."};
-   return submitWeb(s.slug,lines,note,info);
+   const {kind,customer,phone,scheduled}=info;
+   return submitWeb(s.slug,lines,note,{kind,customer,phone,scheduled,...(booking?{guests:info.guests}:{}),...(kind==="delivery"?{address:info.address}:{})});
  };
  async function reserve(){
    setBusy(true);
@@ -48,8 +49,9 @@ export default function Storefront({outlet:s,categories,items}:{outlet:Outlet;ca
    <p>{s.tagline || "Selamat datang!"}</p>
  </header>
  <section className="pro-sheet">
+   {choices.length>0&&<h2 className="pro-step">Cara pesanan</h2>}
    {choices.length>0&&<div className="pro-modes" role="group" aria-label="Cara pesanan">{choices.map(c=>
-    <button key={c.kind} disabled={busy} aria-pressed={c===choice} onClick={()=>{setMessage("");setInfo(c===choice?{}:{kind:c.kind})}}>
+    <button key={c.kind} disabled={busy} aria-pressed={c===choice} onClick={()=>{setMessage("");setInfo(prev=>({...prev,kind:c===choice?"":c.kind}))}}>
      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
        <path d={c.kind==="pickup"?"M4 7h16l1 14H3L4 7Zm4 3V6a4 4 0 1 1 8 0v4":c.kind==="delivery"?"M2 17V5h12v12H8m6-9h4l4 5v4h-2m-6 0h2M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0m12 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0":"M3 5h18v16H3ZM3 10h18M7 2v6m10-6v6m-9 7 3 3 5-5"}/>
      </svg>{c.title}</button>)}</div>}
@@ -57,16 +59,18 @@ export default function Storefront({outlet:s,categories,items}:{outlet:Outlet;ca
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 22S4 14 4 10a8 8 0 0 1 16 0c0 4-8 12-8 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
     <div><strong>{s.address}</strong>{s.opening_hours&&<p>{s.opening_hours}</p>}</div>
    </div>}
-   {choices.length>0&&!choice&&<p className="text-sm mt-4 text-center">Pilih cara pesanan untuk bermula.</p>}
+   {choices.length>0&&!choice&&<p className="text-sm mt-4 text-center">Pilih cara pesanan di atas atau lihat menu dahulu.</p>}
    {choice&&<form className="mt-4 grid gap-3 rounded-xl bg-white p-4" key={choice.kind}
-     onChange={e=>setInfo({kind:choice.kind,...Object.fromEntries(new FormData(e.currentTarget))} as Record<string,string>)}
+     onChange={e=>setInfo({...info,kind:choice.kind,...Object.fromEntries(new FormData(e.currentTarget))} as Record<string,string>)}
      onSubmit={e=>{e.preventDefault();if(booking&&!busy)reserve()}}>
-     <label>Nama<input className="input" name="customer" required maxLength={80}/></label>
-     <label>Telefon<input className="input" name="phone" type="tel" required maxLength={22}/></label>
-     {info.kind==="delivery"&&<label>Alamat penghantaran<textarea className="input" name="address" required minLength={5} maxLength={350}/></label>}
-     {booking&&<label>Bilangan tetamu<input className="input" type="number" min={1} max={100} name="guests" required/></label>}
-     <label>Tarikh dan masa Malaysia {booking?"":"· kosongkan untuk segera"}<input className="input" type="datetime-local" name="scheduled" required={booking}/></label>
+     <h2 className="pro-step">Butiran pesanan · {choice.title}</h2>
+     <label>Nama<input className="input" name="customer" defaultValue={info.customer||""} autoComplete="name" required maxLength={80}/></label>
+     <label>Telefon<input className="input" name="phone" defaultValue={info.phone||""} autoComplete="tel" type="tel" required maxLength={22}/></label>
+     {info.kind==="delivery"&&<label>Alamat penghantaran<textarea className="input" name="address" defaultValue={info.address||""} autoComplete="street-address" required minLength={5} maxLength={350}/></label>}
+     {booking&&<label>Bilangan tetamu<input className="input" type="number" min={1} max={100} name="guests" defaultValue={info.guests||""} required/></label>}
+     <label>Tarikh dan masa Malaysia {booking?"":"· kosongkan untuk segera"}<input className="input" type="datetime-local" name="scheduled" defaultValue={info.scheduled||""} required={booking}/></label>
      <p className="text-sm">Pilih makanan di bawah. Masa dan sebarang caj tertakluk pada pengesahan restoran. Bayar terus kepada restoran.</p>
+     {food&&<a className="pro-jump" href="#food-list">Pilih hidangan ↓</a>}
      {booking&&<button className="btn-primary" disabled={busy}>Mohon meja tanpa makanan</button>}
    </form>}
    {message&&<p role="status" className="mt-3 rounded-xl bg-amber-50 p-4">{message}</p>}
@@ -75,9 +79,9 @@ export default function Storefront({outlet:s,categories,items}:{outlet:Outlet;ca
   <svg width="126" height="92" viewBox="0 0 126 92" fill="none" aria-hidden="true"><ellipse cx="63" cy="77" rx="53" ry="6" fill="currentColor" opacity=".09"/><g stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M22 62a41 41 0 0 1 82 0ZM14 63h98l-8 9H22Z" fill="white"/><path d="M36 50q4-10 16-15M63 21v-6"/><circle cx="63" cy="12" r="4"/><path d="M14 30h12m-6-6v12m79-21h10m-5-5v10"/></g></svg>
   <h2>Menu belum tersedia</h2><p>Kami sedang menyediakan menu dalam talian.<br/>Sila semak semula nanti.</p>
  </div> :
- <MenuView key={choice?.kind||"browse"} settings={{...s,template:"kafe"}} categories={categories} items={items}
+ <div id="food-list"><MenuView key={choice?.kind||"browse"} settings={{...s,template:"kafe"}} categories={categories} items={items}
   table={choice?{label:choice.title,code:s.slug+"-"+choice.kind}:undefined}
-  ordering={choice?{web:true,mode:"pelanggan",submit,status:checkWeb}:undefined}/>
+  ordering={choice?{web:true,mode:"pelanggan",submit,status:checkWeb}:undefined}/></div>
  }
  <footer className="pro-credit">Dikuasakan oleh <strong>BinaMenu</strong></footer>
  </div>

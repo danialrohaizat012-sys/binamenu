@@ -28,7 +28,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">Laporan penggunaan</h1>
-        <div className="ml-auto flex items-center gap-2 text-sm">
+        <div className="ml-auto flex flex-wrap items-center gap-2 text-sm report-range">
           <Link href={`/admin/laporan?mula=${addDays(start, -7)}`} className="btn-secondary px-3 py-1.5">← Minggu lepas</Link>
           <span className="font-medium">
             {dateMyt(start)} – {dateMyt(addDays(start, 6))}
