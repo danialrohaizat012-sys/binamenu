@@ -8,22 +8,24 @@ export function useCart(code: string | undefined, persist: boolean) {
   const storageKey = code ? `binamenu-troli-${code}` : null;
   const [lines, setLines] = useState<CartLine[]>([]);
 
+  const [loaded,setLoaded]=useState<string|null>(null);
   useEffect(() => {
     if (!persist || !storageKey) return;
     try {
       const saved = localStorage.getItem(storageKey);
-      if (saved) setLines(JSON.parse(saved));
+      const parsed = saved ? JSON.parse(saved) : [];
+      setLines(Array.isArray(parsed) ? parsed : []);
     } catch {
-      // Storan tidak tersedia; troli kekal dalam memori sahaja
-    }
+      setLines([]);
+    } finally { setLoaded(storageKey); }
   }, [persist, storageKey]);
 
   useEffect(() => {
-    if (!persist || !storageKey) return;
+    if (!persist || !storageKey || loaded!==storageKey) return;
     try {
       localStorage.setItem(storageKey, JSON.stringify(lines));
     } catch {}
-  }, [lines, persist, storageKey]);
+  }, [lines, persist, storageKey, loaded]);
 
   const add = useCallback((line: CartLine) => {
     setLines((prev) => {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/StaffLink";
 import NotRegistered from "@/components/NotRegistered";
 import OutletSwitcher from "@/components/OutletSwitcher";
 import { requireStaff } from "@/lib/staff";
@@ -11,13 +11,13 @@ export default async function CrewLayout({ children }: { children: React.ReactNo
   const { user, outlets, outlet } = await requireStaff();
 
   return (
-    <div className="min-h-dvh bg-stone-100">
+    <div className="staff-shell min-h-dvh bg-stone-100">
       <header className="bg-[#0f2347] text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3">
           {outlet ? <OutletSwitcher outlets={outlets} current={outlet.id} action={switchOutletCrew} dark /> : <span className="font-bold">Bina Menu</span>}
-          <nav className="flex gap-4 text-sm">
+          <nav aria-label="Kru" className="flex gap-4 text-sm">
             <Link href="/kru" className="hover:underline">Pesanan</Link>
-            <Link href="/kru/pesan" className="hover:underline">Ambil order</Link>
+            <Link href="/kru/pesan" className="hover:underline">Ambil pesanan</Link>
             {outlet?.role === "owner" && <Link href="/admin" className="hover:underline">Admin</Link>}
           </nav>
           <form action={signOut} className="ml-auto">
@@ -29,7 +29,7 @@ export default async function CrewLayout({ children }: { children: React.ReactNo
         {!outlet ? (
           <NotRegistered email={user.email ?? ""} />
         ) : !["smart","pro"].includes(outlet.plan) ? (
-          <p className="rounded-xl bg-white p-6 text-stone-600">Skrin kru dan pesanan dari meja tersedia dalam pelan Smart.</p>
+          <p className="rounded-xl bg-white p-6 text-stone-600">Skrin kru dan pesanan dari meja tersedia dalam pelan Smart dan Pro.</p>
         ) : (
           children
         )}

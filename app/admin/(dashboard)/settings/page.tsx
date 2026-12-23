@@ -1,3 +1,4 @@
+import SaveButton from "@/components/SaveButton";
 import ProSettings from "@/components/ProSettings";
 import Notice from "@/components/Notice";
 import { requireOwner } from "@/lib/staff";
@@ -90,7 +91,7 @@ export default async function SettingsPage({
           )}
           <input name="logo" type="file" accept="image/*" className="mt-2 block w-full text-sm" />
         </div>
-        <button className="btn-primary">Simpan</button>
+        <SaveButton className="btn-primary" label="Simpan tetapan" />
       </form>
     </div>
   );

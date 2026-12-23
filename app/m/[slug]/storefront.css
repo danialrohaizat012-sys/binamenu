@@ -32,3 +32,14 @@ body:has(.pro-store){background:#e9e4df}
 .pro-banners span{font-size:10px;background:#ffc928;color:#141010;padding:3px 8px;border-radius:5px;font-weight:800}
 .pro-banners strong{font:800 clamp(17px,5vw,25px)/1.05 Poppins,system-ui,sans-serif;max-width:62%;text-transform:uppercase;overflow-wrap:anywhere}
 .pro-banners b{font-size:14px}
+
+.pro-step{font-size:16px;letter-spacing:-.03em;font-weight:700;margin:0 0 10px}
+.pro-sheet form{box-shadow:var(--shade);border-radius:18px}
+.pro-sheet form .pro-step{margin:0}
+.pro-sheet form label{font-size:14px;font-weight:600;min-width:0}
+.pro-sheet form .input{display:block;margin-top:5px;min-width:0;max-width:100%;min-height:46px;font-weight:400}
+.pro-jump{display:flex;align-items:center;justify-content:center;background:var(--pro);color:var(--on-pro);border-radius:12px;min-height:48px;font-weight:700}
+.pro-store .pro-modes button{min-height:76px;line-height:1.4;font-size:clamp(11px,3vw,13px)}
+.pro-store .pro-modes button[aria-pressed=true]{box-shadow:0 2px 8px #0001}
+.pro-store .pro-modes svg{color:inherit}
+.pro-store #food-list{flex:1;min-width:0}

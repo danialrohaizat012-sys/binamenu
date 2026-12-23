@@ -1,19 +1,13 @@
-import type { Metadata } from "next";
-
-export const metadata: Metadata = { title: "Bina Menu" };
-
-// Domain app hanya untuk menu outlet (/t/{kod}, /m/{slug}) dan log masuk kedai.
 export default function Home() {
-  return (
-    <main className="flex min-h-dvh items-center justify-center p-6 text-center">
-      <div>
-        <p className="text-2xl font-extrabold text-[#0f2347]">Bina Menu</p>
-        <p className="mt-2 text-stone-600">Tap sticker di meja atau imbas QR untuk buka menu kedai.</p>
-        <div className="mt-6 flex justify-center gap-3 text-sm">
-          <a href="https://binamenu.binalab.my" className="btn-primary">Tentang Bina Menu</a>
-          <a href="/admin/login" className="btn-secondary">Log masuk kedai</a>
-        </div>
-      </div>
-    </main>
-  );
+  return <main className="bm-entry">
+    <section>
+      <img src="/binamenu-icon.svg" width="54" height="54" alt="" />
+      <h1>BinaMenu</h1>
+      <p>Untuk lihat menu, sentuh kad NFC atau imbas kod QR di meja anda.</p>
+      <hr className="my-6 border-stone-200" />
+      <h2 className="font-bold">Pemilik dan kru restoran</h2>
+      <a href="/admin/login" className="btn-primary mt-3 w-full">Log masuk kedai</a>
+      <a href="https://binamenu.my" className="mt-3 block py-3 text-center font-semibold text-emerald-800">Kenali BinaMenu ↗</a>
+    </section>
+  </main>
 }

@@ -28,7 +28,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold">Laporan penggunaan</h1>
-        <div className="ml-auto flex items-center gap-2 text-sm">
+        <div className="ml-auto flex flex-wrap items-center gap-2 text-sm report-range">
           <Link href={`/admin/laporan?mula=${addDays(start, -7)}`} className="btn-secondary px-3 py-1.5">← Minggu lepas</Link>
           <span className="font-medium">
             {dateMyt(start)} – {dateMyt(addDays(start, 6))}
@@ -59,7 +59,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
 
           <div className="grid gap-4 md:grid-cols-2">
             <section className="rounded-xl bg-white p-4 shadow-sm">
-              <h2 className="font-semibold">Siapa yang masukkan order</h2>
+              <h2 className="font-semibold">Sumber pesanan</h2>
               <div className="mt-3 flex h-3 overflow-hidden rounded-full bg-stone-100">
                 <div className="bg-emerald-500" style={{ width: `${pct(r.from_customer, r.orders)}%` }} />
                 <div className="bg-[#0f2347]" style={{ width: `${pct(r.from_waiter, r.orders)}%` }} />

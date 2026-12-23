@@ -1,5 +1,6 @@
 "use client";
 
+import { focusSheet } from "./focusSheet";
 import { useEffect, useState } from "react";
 
 type Props = {
@@ -42,7 +43,7 @@ export default function OrderSent({ web, number, tableLabel, checkStatus, doneHr
   const t = TEXT[status] ?? TEXT.baru;
   return (
     <div className="m-sheet-bg">
-      <div className="m-sheet o-sent" role="dialog" aria-live="polite">
+      <div className="m-sheet o-sent" role="dialog" tabIndex={-1} ref={focusSheet} aria-label="Status pesanan" onKeyDown={e => { if (e.key === "Escape") onClose(); }} aria-live="polite">
         <div className="m-sheet-body">
           <div className="o-sent-icon" data-status={status} aria-hidden="true">{status === "batal" ? "!" : "✓"}</div>
           <h3>{doneHref ? "Order dihantar ke kru" : t.title}</h3>
