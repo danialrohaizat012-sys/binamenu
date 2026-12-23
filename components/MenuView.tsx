@@ -45,7 +45,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
         items: items.filter(
           (item) =>
             item.category_id === category.id && (!popular || item.is_popular) && (!available || item.is_available) &&
-            (!q || item.name.toLowerCase().includes(q) || item.description?.toLowerCase().includes(q)),
+            (!q || q.split(/\s+/).every(word => [category.name,item.name,item.description].join(" ").toLowerCase().includes(word))),
         ),
       }))
       .filter((s) => s.items.length > 0);

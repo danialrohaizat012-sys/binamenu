@@ -1,8 +1,9 @@
+import {simulatePreview} from "@/lib/preview";
 import { createClient } from "@/lib/supabase/server";
 import { redirect, notFound } from "next/navigation";
 async function approve(f: FormData) {
   "use server";
-  if(process.env.VERCEL_ENV==="preview") redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
+  if(simulatePreview()) redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
   if (!f.has("checked")) return;
   const db = await createClient();
   const { error } = await db.rpc("bm_ops", {

@@ -230,7 +230,7 @@ export default function CrewBoard({
         o.table_id ? "Meja " + o.table_label : "",
         "#" + o.number,
         o.web_details?.customer,
-        ...o.order_items.map((i) => i.name),
+        o.note, ...o.order_items.flatMap((i) => [i.name,i.note,...(i.options??[]).map(x=>x.choice)]),
       ].some((v) =>
         String(v ?? "")
           .toLowerCase()

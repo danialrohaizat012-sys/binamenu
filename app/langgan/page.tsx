@@ -1,3 +1,4 @@
+import {simulatePreview} from "@/lib/preview";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -29,7 +30,7 @@ async function basket() {
 }
 async function book(f: FormData) {
   "use server";
-  if(process.env.VERCEL_ENV==="preview") redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
+  if(simulatePreview()) redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
   const { cart, shipping } = await basket();
   if (!cart.length) redirect("/langgan");
   cart.forEach((o, i) => {
@@ -49,7 +50,7 @@ async function book(f: FormData) {
 }
 async function manage(f: FormData) {
   "use server";
-  if(process.env.VERCEL_ENV==="preview") redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
+  if(simulatePreview()) redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
   const db = await createClient();
   const cancel = f.has("cancel");
   if (cancel && !f.has("unpaid")) return;
@@ -60,7 +61,7 @@ async function manage(f: FormData) {
 }
 async function start(f: FormData) {
   "use server";
-  if(process.env.VERCEL_ENV==="preview") redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
+  if(simulatePreview()) redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
   const db = await createClient(),
     id = String(f.get("id"));
   const { data } = await db.rpc("my_outlets");

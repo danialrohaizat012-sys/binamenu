@@ -30,6 +30,20 @@ begin
  set local role authenticated;
  if not public.is_outlet_staff(ids[1]) or not exists(select from public.orders where id=(ticket->>'id')::uuid and status='baru' and total=14 and outlet_id=ids[1]) then raise exception 'ticket';end if;
  update public.orders set status='siap',done_at=now() where id=(ticket->>'id')::uuid; if not found then raise exception 'crew';end if;
+ begin
+ perform public.bm_collect(ids[1],(ticket->>'id')::uuid,'cash',14,10);
+ raise exception 'accepted short payment';
+ exception when raise_exception then if sqlerrm<>'invalid payment' then raise;end if;end;
+ perform public.bm_collect(ids[1],(ticket->>'id')::uuid,'cash',14,20);
+ if not exists(select from public.bm_receipts where order_id=(ticket->>'id')::uuid and tender-amount=6) then raise exception 'change';end if;
+ begin
+ perform public.bm_collect(ids[1],(ticket->>'id')::uuid,'qr',14,14);
+ raise exception 'duplicate payment';
+ exception when unique_violation then null;end;
+ begin
+ update public.orders set status='batal' where id=(ticket->>'id')::uuid;
+ raise exception 'cancel paid';
+ exception when raise_exception then if sqlerrm<>'paid' then raise;end if;end;
  if (select count(*) from public.orders where outlet_id=ids[1])<>1 then raise exception 'duplicate';end if;
  update public.outlets set pickup=true where id=ids[1];
  reset role;

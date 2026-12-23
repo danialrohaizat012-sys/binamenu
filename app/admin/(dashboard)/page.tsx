@@ -24,6 +24,7 @@ export default async function AdminMenuPage() {
 
   return (
     <div>
+      {ordering && <Link className="mb-4 block rounded-xl bg-emerald-950 p-4 font-semibold text-white" href="/admin/pos">Kaunter POS · Bil siap & resit →</Link>}
       {ordering&&history?.count===0&&first?.data&&all.some(i=>i.is_available)&&<section className="mb-5 rounded-2xl bg-white p-5 space-y-3">
         <h2 className="text-xl font-bold">Terima pesanan pertama</h2>
         <p>1. Buka skrin kru dan hidupkan loceng.</p>

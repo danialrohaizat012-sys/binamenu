@@ -1,15 +1,16 @@
+import {simulatePreview,qaOrigin} from "@/lib/preview";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { cookies } from "next/headers";
 
 async function submit(f: FormData) {
   "use server";
-  if(process.env.VERCEL_ENV==="preview") redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
+  if(simulatePreview()) redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
   const db = await createClient(),
     mode = f.get("mode"),
     email = String(f.get("email") || "").trim(),
     password = String(f.get("password") || "");
-  const url = "https://app.binamenu.my/akses/sahkan";
+  const url = (qaOrigin() ?? "https://app.binamenu.my") + "/akses/sahkan";
   if (mode === "lupa") {
     const { error } = await db.auth.resetPasswordForEmail(email, {
       redirectTo: url + "?reset=1",
