@@ -158,10 +158,11 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
     setSoundOn(true);
   }
 
+  const [urgent,setUrgent]=useState(false);
   const [search,setSearch]=useState("");
   const term=search.trim().toLowerCase();
   const filtered=(tab==="baru"?fresh:done).filter(o=>
-    [o.table_label,o.table_id?"Meja "+o.table_label:"","#"+o.number,o.web_details?.customer,...o.order_items.map(i=>i.name)]
+    (!urgent || minutesSince(o.created_at,now)>=10) && [o.table_label,o.table_id?"Meja "+o.table_label:"","#"+o.number,o.web_details?.customer,...o.order_items.map(i=>i.name)]
       .some(v=>String(v??"").toLowerCase().includes(term)));
   const late=fresh.filter(o=>minutesSince(o.created_at,now)>=10).length;
   const connText = { live: "Langsung", polling: "Semak setiap 8 saat", offline: "Tiada internet" }[conn];
@@ -169,16 +170,7 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
 
   return (
     <div className="crew-board space-y-4">
-      <div className="crew-heading"><h1>Pesanan</h1><span>{fresh.length} menunggu</span>{late>0&&<strong>{late} menunggu ≥ 10 min</strong>}</div>
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex rounded-full bg-white p-1 shadow-sm ring-1 ring-stone-200">
-          <button aria-pressed={tab === "baru"} onClick={() => {setTab("baru");setSearch("")}} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "baru" ? "bg-[#0f2347] text-white" : "text-stone-600"}`}>
-            Baru ({fresh.length})
-          </button>
-          <button aria-pressed={tab === "selesai"} onClick={() => {setTab("selesai");setSearch("")}} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab === "selesai" ? "bg-[#0f2347] text-white" : "text-stone-600"}`}>
-            Selesai ({done.length})
-          </button>
-        </div>
+      <div className="crew-toolbar"><h1>Pesanan</h1>
         <span className="flex items-center gap-2 text-sm text-stone-600" aria-live="polite">
           <span className={`h-2.5 w-2.5 rounded-full ${connColor}`} />
           {connText}
@@ -191,9 +183,19 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
         </button>
       </div>
 
+      <div className="crew-counts" aria-label="Tapis pesanan" role="group">
+        {(["baru","lama","selesai"] as const).map((key,i)=>(
+          <button key={key} data-kind={key} aria-pressed={urgent ? key==="lama" : tab===key}
+            onClick={()=>{setTab(key==="selesai"?"selesai":"baru");setUrgent(key==="lama");setSearch("")}}>
+            <b>{[fresh.length,late,done.length][i]}</b>
+            {["Menunggu","≥ 10 min","Selesai"][i]}
+          </button>
+        ))}
+      </div>
+      {urgent && <button className="crew-reset" onClick={()=>{setUrgent(false);setSearch("")}}>Menunggu 10 minit ke atas · Lihat semua ({fresh.length})</button>}
       <div className="ops-tools">
         <input className="input" type="search" aria-label="Cari pesanan" placeholder="Cari meja, nombor, nama atau hidangan" value={search} onChange={e=>setSearch(e.target.value)}/>
-        {term&&<button onClick={()=>setSearch("")}>Lihat semua ({tab==="baru"?fresh.length:done.length})</button>}
+        {term&&<button onClick={()=>{setSearch("");setUrgent(false)}}>Lihat semua ({tab==="baru"?fresh.length:done.length})</button>}
       </div>
       {conn==="offline"&&<p role="alert" className="ops-empty">Tiada internet. Status mungkin sudah berubah. Sambung semula sebelum mengemas kini pesanan.</p>}
       {term&&<p role="status" className="ops-result">{filtered.length} padanan dalam pesanan {tab}. {tab==="baru"&&filtered.length<fresh.length?"Sebahagian pesanan baharu tidak dipaparkan.":""}</p>}
@@ -201,17 +203,19 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
 
       {tab === "baru" && (
         <>
-          {fresh.length === 0 && (
+          {urgent && !late && fresh.length>0 && <p className="ops-empty">Semua pesanan menunggu kurang daripada 10 minit.</p>}
+          {fresh.length === 0 && !error && (
             <div className="rounded-2xl bg-white p-10 text-center text-stone-500 shadow-sm">
               <p className="text-lg font-semibold text-stone-700">{conn === "offline" ? "Sambungan terputus" : "Tiada pesanan baharu"}</p>
               <p className="mt-1 text-sm">{conn === "offline" ? "Sambungkan semula internet untuk menyemak pesanan." : soundOn ? "Loceng akan berbunyi apabila pesanan diterima." : "Hidupkan loceng untuk mendengar pesanan baharu."}</p>
+              {conn!=="offline" && <a className="crew-reset" href="/kru/pesan">+ Ambil pesanan</a>}
             </div>
           )}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((o) => {
               const mins = minutesSince(o.created_at, now);
               return (
-                <article key={o.id} className={`flex flex-col rounded-2xl bg-white shadow-sm ring-2 ${mins >= 10 ? "ring-red-400" : "ring-transparent"}`}>
+                <article data-late={mins>=10 || undefined} key={o.id} className={`flex flex-col rounded-2xl bg-white shadow-sm ring-2 ${mins >= 10 ? "ring-red-400" : "ring-transparent"}`}>
                   <header className="flex items-start justify-between gap-2 border-b border-stone-100 px-4 pt-4 pb-3">
                     <div>
                       <p className="text-3xl leading-none font-extrabold text-[#0f2347]">{o.table_id && "Meja "}{o.table_label}</p>
@@ -227,7 +231,7 @@ export default function CrewBoard({ outletId, initial, loadError }: { outletId: 
                   <ul className="flex-1 space-y-2 px-4 py-3">
                     {o.order_items.map((it) => (
                       <li key={it.id} className="text-[15px]">
-                        <span className="font-bold">{it.quantity}×</span> {it.name}
+                        <span className="crew-qty">{it.quantity}×</span> {it.name}
                         {it.options.length > 0 && <span className="block text-sm font-semibold text-emerald-700">{describeOptions(it.options)}</span>}
                         {it.note && <span className="block text-sm font-semibold text-red-700">“{it.note}”</span>}
                       </li>

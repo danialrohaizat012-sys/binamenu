@@ -383,3 +383,9 @@ body:has([data-template="warung"]) { background: #fef3c7; }
 .m-root .o-cartbar span:nth-of-type(2){min-width:0;overflow-wrap:anywhere}
 .o-qty-sm button{width:40px;height:44px}
 .o-qty button:disabled{opacity:.45}
+
+.m-root .menu-popular{flex:none;min-height:44px;padding:0 15px;border-radius:30px;background:var(--bg);color:var(--fg);border:1px solid var(--brand);font-weight:700;font-size:14px}
+.m-root .menu-popular[aria-pressed=true]{background:var(--fg);color:var(--bg);box-shadow:inset 0 -3px var(--brand)}
+.m-root .m-logo{object-fit:contain}
+.m-root .m-item:focus-visible,.menu-popular:focus-visible{outline:3px solid currentColor;outline-offset:-4px}
+.m-root .m-item[data-off]{opacity:.78}

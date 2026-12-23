@@ -5,7 +5,7 @@ import OutletSwitcher from "@/components/OutletSwitcher";
 import { requireStaff } from "@/lib/staff";
 import { signOut, switchOutletCrew } from "../admin/actions";
 
-export const metadata: Metadata = { title: "Kru · Bina Menu" };
+export const metadata: Metadata = { title: "Kru · BinaMenu" };
 
 export default async function CrewLayout({ children }: { children: React.ReactNode }) {
   const { user, outlets, outlet } = await requireStaff();
@@ -14,7 +14,8 @@ export default async function CrewLayout({ children }: { children: React.ReactNo
     <div className="staff-shell min-h-dvh bg-stone-100">
       <header className="bg-[#0f2347] text-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-3">
-          {outlet ? <OutletSwitcher outlets={outlets} current={outlet.id} action={switchOutletCrew} dark /> : <span className="font-bold">Bina Menu</span>}
+          <div className="crew-brand"><img src="/binamenu-icon.svg" width="32" height="32" alt=""/>BinaMenu</div>
+          {outlet && <OutletSwitcher outlets={outlets} current={outlet.id} action={switchOutletCrew} dark />}
           <nav aria-label="Kru" className="flex gap-4 text-sm">
             <Link href="/kru" className="hover:underline">Pesanan</Link>
             <Link href="/kru/pesan" className="hover:underline">Ambil pesanan</Link>
