@@ -1,4 +1,5 @@
 "use client";
+import {sendOnce} from "@/components/order/attempt";
 import {useState} from "react";
 import type {Outlet,Category,MenuItem} from "@/lib/types";
 import MenuView from "./MenuView";
@@ -18,17 +19,17 @@ export default function Storefront({outlet:s,categories,items}:{outlet:Outlet;ca
  ].filter(c=>c.enabled&&!expired);
  const choice=choices.find(c=>c.kind===info.kind);
  const booking=info.kind==="reservation";
- const submit:OrderingProps["submit"]=async(_,lines,note)=>{
+ const submit:OrderingProps["submit"]=async(_,lines,note,requestId)=>{
    if(!info.customer?.trim()||!/^\d{8,15}$/.test((info.phone||"").replace(/\D/g,"")))return {ok:false,error:"Isi nama dan telefon di atas menu."};
    if(booking && (!info.guests || !info.scheduled))return {ok:false,error:"Isi tarikh, masa dan bilangan tetamu di atas menu."};
    if(info.kind==="delivery" && (info.address?.trim().length??0)<5)return {ok:false,error:"Isi alamat di atas menu."};
    const {kind,customer,phone,scheduled}=info;
-   return submitWeb(s.slug,lines,note,{kind,customer,phone,scheduled,...(booking?{guests:info.guests}:{}),...(kind==="delivery"?{address:info.address}:{})});
+   return submitWeb(s.slug,lines,note,{kind,customer,phone,scheduled,...(booking?{guests:info.guests}:{}),...(kind==="delivery"?{address:info.address}:{})},requestId);
  };
  async function reserve(){
    setBusy(true);
    try{
-     const result=await submit("",[],"");
+     const result=await sendOnce("booking-"+s.slug,key=>submit("",[],"",key));
      setMessage(result.ok?"Permintaan #"+result.number+" diterima. Tunggu pengesahan restoran.":result.error);
      if(result.ok)setInfo({});
    }catch{setMessage("Semak dengan restoran sebelum menghantar semula.")}

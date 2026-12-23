@@ -5,8 +5,7 @@ import { canOrder, getTableMenu } from "@/lib/menu";
 import { createPublicClient } from "@/lib/supabase/public";
 import { customerOrderStatus, placeCustomerOrder } from "../actions";
 
-// Menu meja dibina semula paling lama setiap 60 saat, dan serta-merta bila owner simpan.
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ code: string }> };
 

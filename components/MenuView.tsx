@@ -1,4 +1,5 @@
 "use client";
+import {sendOnce} from "@/components/order/attempt";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CartSheet from "@/components/order/CartSheet";
@@ -77,9 +78,9 @@ export default function MenuView({ settings, categories, items, table, ordering 
   const submit = useCallback(
     async (note: string) => {
       if (!ordering || !table) return "Pesanan tidak dibuka.";
-      const res = await ordering.submit(table.code, toOrderPayload(cart.lines), note).catch(() => ({
+      const res = await sendOnce(ordering.mode+table.code,key=>ordering.submit(table.code, toOrderPayload(cart.lines), note,key)).catch(() => ({
         ok: false as const,
-        error: "Tiada sambungan. Sila cuba lagi.",
+        error: "Sambungan terputus. Semak dengan kru sebelum mencuba semula.",
       }));
       if (!res.ok) return res.error;
       cart.clear();
