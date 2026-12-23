@@ -77,12 +77,12 @@ export default function Storefront({outlet:s,categories,items}:{outlet:Outlet;ca
  </section>
  {items.length===0 ? <div className="pro-empty">
   <svg width="126" height="92" viewBox="0 0 126 92" fill="none" aria-hidden="true"><ellipse cx="63" cy="77" rx="53" ry="6" fill="currentColor" opacity=".09"/><g stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M22 62a41 41 0 0 1 82 0ZM14 63h98l-8 9H22Z" fill="white"/><path d="M36 50q4-10 16-15M63 21v-6"/><circle cx="63" cy="12" r="4"/><path d="M14 30h12m-6-6v12m79-21h10m-5-5v10"/></g></svg>
-  <h2>Menu belum tersedia</h2><p>Kami sedang menyediakan menu dalam talian.<br/>Sila semak semula nanti.</p>
+  <h2>Menu belum tersedia</h2><p>Kami sedang menyediakan menu dalam talian.</p><button className="menu-refresh" onClick={()=>window.location.reload()}>Muat semula menu</button>
  </div> :
  <div id="food-list"><MenuView key={choice?.kind||"browse"} settings={{...s,template:"kafe"}} categories={categories} items={items}
   table={choice?{label:choice.title,code:s.slug+"-"+choice.kind}:undefined}
   ordering={choice?{web:true,mode:"pelanggan",submit,status:checkWeb}:undefined}/></div>
  }
- <footer className="pro-credit">Dikuasakan oleh <strong>BinaMenu</strong></footer>
+ <footer className="pro-credit"><span className="menu-credit">Dikuasakan oleh <img src="/binamenu-icon.svg" width="19" height="19" alt=""/><strong>BinaMenu</strong></span></footer>
  </div>
 }
