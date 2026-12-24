@@ -1,4 +1,5 @@
 "use client";
+import "./order/usability.css";
 import {sendOnce} from "@/components/order/attempt";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -70,9 +71,13 @@ export default function MenuView({ settings, categories, items, table, ordering 
   // Pastikan chip kategori aktif kelihatan dalam nav
   useEffect(() => {
     if (!activeId) return;
-    navRef.current
-      ?.querySelector(`[data-cat="${activeId}"]`)
-      ?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    const nav = navRef.current;
+    const chip = nav?.querySelector<HTMLElement>(`[data-cat="${activeId}"]`);
+    if (!nav || !chip) return;
+    const rect = chip.getBoundingClientRect(), bounds = nav.getBoundingClientRect();
+    if (rect.left < bounds.left || rect.right > bounds.right) {
+      nav.scrollBy({left: rect.left - bounds.left - (bounds.width - rect.width) / 2, behavior: "instant"});
+    }
   }, [activeId]);
 
   const submit = useCallback(
@@ -135,10 +140,18 @@ export default function MenuView({ settings, categories, items, table, ordering 
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari menu…"
+          enterKeyHint="search"
+          onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur();navRef.current?.parentElement?.scrollIntoView({block:"start"})}}}
+          placeholder="Cari hidangan…"
           aria-label="Cari menu"
           className="m-search"
         />
+        {sections.length >= 5 && <label className="bm-category-picker" title="Pilih kategori">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 6h2m3 0h13M3 12h2m3 0h13M3 18h2m3 0h13"/></svg>
+          <select aria-label="Terus ke kategori" value="" onChange={e=>document.getElementById("cat-"+e.target.value)?.scrollIntoView({block:"start"})}>
+          <option value="" disabled>Pilih kategori</option>
+          {sections.map(({category,items})=><option value={category.id} key={category.id}>{category.name} ({items.length})</option>)}
+          </select></label>}
         {items.some(i=>!i.is_available)&&<button type="button" className="available-only" aria-pressed={available} onClick={()=>setAvailable(v=>!v)}>{available?"✓ ":""}Tersedia</button>}</div>
         <nav aria-label="Kategori menu" ref={navRef} className="m-chips no-scrollbar">
           {items.some(i=>i.is_popular) && <button className="menu-popular" aria-pressed={popular} onClick={()=>setPopular(v=>!v)}>★ Popular</button>}
@@ -168,7 +181,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
                     <button onClick={() => setSelected(item)} className="m-item" data-off={!item.is_available || undefined}>
                       {item.image_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={item.image_url} alt={item.name} loading="lazy" className="m-img" />
+                        <img src={item.image_url} alt="" loading="lazy" className="m-img" />
                       ) : (
                         <div className="m-img m-img-empty" aria-hidden="true">{item.name.charAt(0)}</div>
                       )}

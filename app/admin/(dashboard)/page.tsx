@@ -26,7 +26,14 @@ export default async function AdminMenuPage() {
 
   return (
     <div>
-      {ordering && <Link className="mb-4 block rounded-xl bg-emerald-950 p-4 font-semibold text-white" href="/admin/pos">Kaunter POS · Bil siap & resit →</Link>}
+      <OutletOverview name={outlet.name} plan={outlet.plan} slug={outlet.slug} categories={cats.length}
+        items={all.length} available={all.filter(i=>i.is_available).length} tables={tables?.count??null}
+        today={today?.count??null} pending={pending?.count??null}/>
+      <nav className="owner-shortcuts" aria-label="Tindakan pantas">
+        {ordering && <Link href="/admin/pos"><strong>Kaunter POS →</strong><small>Bil siap, syif dan resit</small></Link>}
+        {ordering && <a href="/kru" target="_blank" rel="noopener"><strong>Skrin kru ↗</strong><small>{pending?.count == null ? "Semak pesanan" : pending.count ? pending.count + " belum selesai" : "Tiada pesanan tertunda"}</small></a>}
+        <a href="#inventory"><strong>Urus menu ↓</strong><small>{all.length ? all.filter(i=>!i.is_available).length+" item habis" : "Persediaan hidangan"}</small></a>
+      </nav>
       {ordering&&history?.count===0&&first?.data&&all.some(i=>i.is_available)&&<section className="mb-5 rounded-2xl bg-white p-5 space-y-3">
         <h2 className="text-xl font-bold">Terima pesanan pertama</h2>
         <p>1. Buka skrin kru dan hidupkan loceng.</p>
@@ -35,10 +42,7 @@ export default async function AdminMenuPage() {
         <a className="block underline" href={"/t/"+first.data.code} target="_blank" rel="noopener">Lihat menu meja ↗</a>
         <p>3. Semak nombor meja pada skrin kru dan tandakan selesai selepas dihidang.</p>
       </section>}
-      <OutletOverview name={outlet.name} plan={outlet.plan} slug={outlet.slug} categories={cats.length}
-        items={all.length} available={all.filter(i=>i.is_available).length} tables={tables?.count??null}
-        today={today?.count??null} pending={pending?.count??null}/>
-      <div id="inventory" className="bm-heading">
+      <div id="inventory" tabIndex={-1} className="bm-heading">
         <h2 className="mr-auto text-xl font-bold">Menu kedai</h2>
         {cats.length > 0 && <Link href="/admin/items/new" className="btn-primary">+ Tambah item</Link>}
       </div>

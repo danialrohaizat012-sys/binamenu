@@ -245,3 +245,10 @@ button:disabled{cursor:not-allowed}
 .menu-credit{display:flex;align-items:center;justify-content:center;gap:4px;margin:14px auto;font:12px system-ui}
 .menu-credit img{margin-left:4px}
 .menu-credit strong{font-size:15px;letter-spacing:-.045em;font-weight:800}
+.bm-subscription>section{border:1px solid #dbe6e1;box-shadow:0 12px 36px #173b3210}
+.bm-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-weight:600;font-size:13px;color:#586960}
+.bm-steps li{border-top:4px solid #dfe8e3;padding:8px 0}
+.bm-steps [data-done=true],.bm-steps [aria-current]{border-color:#006943;color:#006943}
+.bm-entry [role=status],.bm-subscription [role=alert]{padding:12px;border-radius:10px;background:#fff5d6;color:#693c0b;line-height:1.5}
+:is(.bm-entry,.bm-subscription) :is(a,button,input,select):focus-visible{outline:3px solid #007955;outline-offset:3px}
+@media(max-width:460px){.bm-subscription{padding:12px}.bm-subscription>section{padding:16px}.bm-steps{font-size:11px}.bm-entry{padding:14px}.bm-entry .input,.bm-subscription input{font-size:16px}}

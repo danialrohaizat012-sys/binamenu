@@ -1,4 +1,5 @@
 "use client";
+import "./prep.css";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { describeOptions } from "@/lib/options";
@@ -240,6 +241,16 @@ export default function CrewBoard({
   const late = fresh.filter(
     (o) => minutesSince(o.created_at, now) >= 10,
   ).length;
+  const prep = new Map<string, { name:string; count:number; options:string; note:string; orders:Set<number> }>();
+  if(tab==="baru") for(const order of filtered) for(const item of order.order_items){
+    const options = describeOptions(item.options ?? []);
+    const note = [item.note,order.note].filter(Boolean).join(" · ");
+    const key = JSON.stringify([item.item_id,item.name,options,note,order.web_details?.scheduled ? order.id : null]);
+    const row = prep.get(key) ?? {name:item.name,count:0,options,note,orders:new Set<number>()};
+    row.count += item.quantity;
+    row.orders.add(order.number);
+    prep.set(key,row);
+  }
   const connText = {
     live: "Langsung",
     polling: "Semak setiap 8 saat",
@@ -318,6 +329,15 @@ export default function CrewBoard({
           </button>
         )}
       </div>
+      {prep.size>0 && <details className="bm-prep">
+        <summary>Ringkasan dapur · {Array.from(prep.values()).reduce((sum,row)=>sum+row.count,0)} unit{term || urgent ? " (ditapis)" : ""}</summary>
+        <p>Ikut pesanan yang dipaparkan. Semak masa tempahan dan nota pada kad sebelum menyediakan hidangan.</p>
+        <ul>{Array.from(prep,([key,row])=><li key={key}><strong>{row.count} × {row.name}</strong>
+          {row.options && <div>{row.options}</div>}
+          {row.note && <b>{row.note}</b>}
+          <small>{Array.from(row.orders,n=>"#"+n).join(" · ")}</small>
+        </li>)}</ul>
+      </details>}
       {conn === "offline" && (
         <p role="alert" className="ops-empty">
           Tiada internet. Status mungkin sudah berubah. Sambung semula sebelum
@@ -423,7 +443,7 @@ export default function CrewBoard({
                       <li key={it.id} className="text-[15px]">
                         <span className="crew-qty">{it.quantity}×</span>{" "}
                         {it.name}
-                        {it.options.length > 0 && (
+                        {it.options?.length > 0 && (
                           <span className="block text-sm font-semibold text-emerald-700">
                             {describeOptions(it.options)}
                           </span>

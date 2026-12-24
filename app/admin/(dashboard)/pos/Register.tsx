@@ -192,13 +192,13 @@ export default function Register({
   );
   return (
     <section className="bmpos">
-      <header>
+      <div className="register-title">
         <div>
           <small>BINAMENU / POS</small>
           <h1>{name}</h1>
         </div>
         <button onClick={() => router.refresh()}>Muat semula</button>
-      </header>
+      </div>
       {status && (
         <p role="status">
           {status === "ok"
@@ -236,6 +236,7 @@ export default function Register({
         <form action={collect}>
           {fields("open")}
           <h2>Buka syif baharu</h2>
+          <p className="pos-hint">Kira tunai dalam laci sebelum menerima bayaran. Masukkan 0 jika laci kosong.</p>
           <Money label="Tunai permulaan (RM)" value={count} set={counted} />
           <Submit label="Buka syif" />
         </form>
@@ -300,14 +301,14 @@ export default function Register({
             </form>
           ) : (
             <div className="cols">
-              <article>
+              <article className="bill-picker">
                 <h2>
                   Bil siap · {bills.length}
                   {bills.length === 100 ? "+" : ""}
                 </h2>
                 <input
                   aria-label="Cari bil"
-                  placeholder="Meja atau nombor pesanan"
+                  type="search" placeholder="Meja atau nombor pesanan"
                   value={query}
                   onChange={(e) => {
                     find(e.target.value);
@@ -332,7 +333,7 @@ export default function Register({
                 )}
               </article>
               {b ? (
-                <form key={b.id} action={collect}>
+                <form key={b.id} className="payment-panel" action={collect}>
                   {fields("pay")}
                   <h2>
                     Bil #{b.number} · {table(b.table_label)}
@@ -427,7 +428,7 @@ export default function Register({
                           </button>
                         ))}
                       </div>
-                      <output>
+                      <output className={change < 0 ? "cash-short" : "cash-change"} aria-live="polite">
                         {change < 0 ? "Kurang " : "Baki "}
                         {rm(Math.abs(change) / 100)}
                       </output>

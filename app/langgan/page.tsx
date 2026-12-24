@@ -155,12 +155,13 @@ export default async function Subscribe({
   );
   const help = "https://wa.me/601116196474";
   return (
-    <main className="mx-auto max-w-xl p-5 text-slate-900">
+    <main className="bm-subscription mx-auto max-w-xl p-5 text-slate-900">
       <div className="flex items-center gap-2 py-5 font-bold text-xl">
         <img src="/binamenu-icon.svg" width="34" height="34" alt="" />
         BinaMenu
       </div>
       <section className="rounded-2xl bg-white p-6 shadow space-y-5">
+        {(form||pending||r)&&!error&&<ol aria-label="Proses langganan" className="bm-steps">{["Tempahan","Bayaran","Disahkan"].map((label,i)=>{const step=form?0:pending?1:2;return <li key={label} aria-current={i===step?"step":undefined} data-done={i<step}>{i<step?"✓":i+1} {label}</li>})}</ol>}
         <h1 className="text-2xl font-bold">
           {pending
             ? "Menunggu pengesahan bayaran"

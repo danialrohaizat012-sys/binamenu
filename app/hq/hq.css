@@ -36,3 +36,13 @@
 .hq .notice{padding:12px;background:#dbefcc;border-radius:12px;margin-bottom:16px}
 .hq main>section{margin-bottom:20px}
 @media(max-width:800px){.hq{display:block}.hq aside{padding:14px}.hq .brand{padding:0 0 10px}.hq nav{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}.hq nav button{font-size:11px;flex-direction:column;gap:3px;padding:6px 0;margin:0}.hq main{padding:18px 12px}.hq .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hq .metric,.hq .panel{padding:14px}.hq .stack,.hq .grid,.hq .stats{gap:10px}.hq header{padding:16px 0}.hq select,.hq input,.hq textarea{font-size:16px}.hq .row>*{max-width:100%}}
+.hq .hq-queue{background:#103e34;color:#fff;padding:20px;border-radius:20px}
+.hq-queue>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px;margin-top:12px}
+.hq .hq-queue button{display:flex;flex-direction:column;text-align:left;align-items:start;justify-content:space-between;background:#ffffff0d;border-color:#ffffff38;gap:9px}
+.hq .hq-queue button:hover{background:#ffffff20}
+.hq .hq-queue strong{color:#d3f394;font-size:22px}
+.hq button:focus-visible,.hq a:focus-visible{outline:3px solid #d97706;outline-offset:3px}
+.hq fieldset{width:100%;min-inline-size:0}
+.hq .notice{position:sticky;top:8px;z-index:2}
+@media(min-width:801px){.hq aside nav{position:sticky;top:20px}}
+@media(max-width:800px){.hq .hq-queue{padding:14px}.hq-queue>div{grid-template-columns:repeat(2,minmax(0,1fr))}.hq .hq-queue button{padding:9px;font-size:13px}.hq .hq-queue strong{font-size:19px}}
