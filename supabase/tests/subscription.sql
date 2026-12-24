@@ -1,6 +1,6 @@
 begin;
 do $$
-declare fixture text:=encode(decode('/9j/2wBDAAUEBAUEAwUFBAUGBgUGCA4JCAcHCBEMDQoOFBEVFBMRExMWGB8bFhceFxMTGyUcHiAhIyMjFRomKSYiKR8iIyL/2wBDAQYGBggHCBAJCRAiFhMWIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiL/wAARCAB4AFADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAj/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/ALLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//9k=','base64'),'base64'); nonce uuid:=gen_random_uuid(); staff uuid:=gen_random_uuid(); expiry timestamptz; u uuid:=gen_random_uuid(); r jsonb; ids uuid[]; c uuid; i uuid; ticket jsonb; t text;
+declare sid uuid; payload jsonb; fixture text:=encode(decode('/9j/2wBDAAUEBAUEAwUFBAUGBgUGCA4JCAcHCBEMDQoOFBEVFBMRExMWGB8bFhceFxMTGyUcHiAhIyMjFRomKSYiKR8iIyL/2wBDAQYGBggHCBAJCRAiFhMWIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiL/wAARCAB4AFADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAj/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/ALLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//9k=','base64'),'base64'); nonce uuid:=gen_random_uuid(); staff uuid:=gen_random_uuid(); expiry timestamptz; u uuid:=gen_random_uuid(); r jsonb; ids uuid[]; c uuid; i uuid; ticket jsonb; t text;
 begin
  insert into auth.users(id,email,email_confirmed_at) values(u,u::text||'@example.invalid',now());
  perform set_config('request.jwt.claim.sub',u::text,true);
@@ -54,14 +54,17 @@ begin
  set local role authenticated;
  if not public.is_outlet_staff(ids[1]) or not exists(select from public.orders where id=(ticket->>'id')::uuid and status='baru' and total=14 and outlet_id=ids[1]) then raise exception 'ticket';end if;
  update public.orders set status='siap',done_at=now() where id=(ticket->>'id')::uuid; if not found then raise exception 'crew';end if;
+ sid:=public.bm_register_action(ids[1],'open','{"tender":100}');
+ begin perform public.bm_register_action(ids[1],'open','{"tender":0}');raise exception 'double open';exception when unique_violation then null;end;
+ payload:=jsonb_build_object('shift',sid,'id',ticket->>'id','amount',14,'method','cash');
  begin
- perform public.bm_collect(ids[1],(ticket->>'id')::uuid,'cash',14,10);
+ perform public.bm_register_action(ids[1],'pay',payload||jsonb_build_object('tender',10));
  raise exception 'accepted short payment';
  exception when raise_exception then if sqlerrm<>'invalid payment' then raise;end if;end;
- perform public.bm_collect(ids[1],(ticket->>'id')::uuid,'cash',14,20);
+ perform public.bm_register_action(ids[1],'pay',payload||jsonb_build_object('tender',20));
  if not exists(select from public.bm_receipts where order_id=(ticket->>'id')::uuid and tender-amount=6) then raise exception 'change';end if;
  begin
- perform public.bm_collect(ids[1],(ticket->>'id')::uuid,'qr',14,14);
+ perform public.bm_register_action(ids[1],'pay',payload||'{"tender":14,"method":"qr","verified":"on"}');
  raise exception 'duplicate payment';
  exception when unique_violation then null;end;
  begin
@@ -69,6 +72,10 @@ begin
  raise exception 'cancel paid';
  exception when raise_exception then if sqlerrm<>'paid' then raise;end if;end;
  if (select count(*) from public.orders where outlet_id=ids[1])<>1 then raise exception 'duplicate';end if;
+ begin perform public.bm_register_action(ids[1],'close',payload||'{"tender":100,"sales":1,"voids":0}');raise exception 'missing reason';exception when raise_exception then if sqlerrm<>'note' then raise;end if;end;
+ perform public.bm_register_action(ids[1],'void',payload||'{"verified":"on","note":"returned"}');
+ if not exists(select from public.bm_shift_report where id=sid and cash=0 and voids=1 and reversed=14 and sales=0) then raise exception 'void totals';end if;
+ begin perform public.bm_register_action(ids[1],'close',payload||'{"tender":114,"sales":1,"voids":0}');raise exception 'stale accepted';exception when raise_exception then if sqlerrm<>'stale' then raise;end if;end;
  update public.outlets set pickup=true where id=ids[1];
  reset role;
  select slug into t from public.outlets where id=ids[1];
@@ -77,6 +84,13 @@ begin
  ticket:=public.bm_submit(nonce,t,jsonb_build_array(jsonb_build_object('item_id',i,'quantity',1,'options','[]'::jsonb)),null,'web','{"customer":"Test","phone":"0100000000","kind":"pickup"}');
  if (ticket->>'total')::numeric<>7 then raise exception 'web';end if;
  perform set_config('request.jwt.claim.sub',u::text,true);set local role authenticated;
+ update public.orders set status='siap' where outlet_id=ids[1] and status='baru' returning jsonb_build_object('id',id) into strict ticket;
+ payload:=jsonb_build_object('shift',sid,'id',ticket->>'id','amount',7,'discount',1.25,'method','qr','tender',5.75);
+ begin perform public.bm_register_action(ids[1],'pay',payload);raise exception 'unverified';exception when raise_exception then if sqlerrm<>'invalid payment' then raise;end if;end;
+ perform public.bm_register_action(ids[1],'pay',payload||'{"verified":"on"}');
+ perform public.bm_register_action(ids[1],'close',payload||'{"tender":99,"sales":1,"voids":1,"note":"short"}');
+ if not exists(select from public.bm_shift_report where id=sid and closed_at is not null and qr=5.75 and discounts=1.25 and counted=99 and cash=0) then raise exception 'close';end if;
+ begin perform public.bm_register_action(ids[1],'void',payload||'{"verified":"on","note":"late"}');raise exception 'late void';exception when no_data_found then null;end;
  select paid_until into expiry from public.outlets where id=ids[1];
  perform public.bm_renew(ids[1]); r:=public.bm_request();
  if (r->>'amount')::int<>99 then raise exception 'wrong price';end if;

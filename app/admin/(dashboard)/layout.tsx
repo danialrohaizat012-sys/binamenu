@@ -33,6 +33,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
               </Link>
             ))}
             {(outlet?.plan === "smart" || outlet?.plan === "pro") && (
+              <Link href="/admin/pos" className="text-stone-600 hover:text-orange-600">Kaunter POS</Link>
+            )}
+            {(outlet?.plan === "smart" || outlet?.plan === "pro") && (
               <a href="/kru" target="_blank" className="text-stone-600 hover:text-orange-600">
                 <span aria-hidden="true">↗</span> Skrin kru
               </a>

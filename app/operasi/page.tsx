@@ -32,6 +32,7 @@ export default async function Ops({
   if (!(await db.auth.getUser()).data.user) redirect("/admin/login");
   const { data, error } = await db.rpc("bm_ops");
   if (error) notFound();
+  const {data:stats}=await db.rpc("bm_metrics");
   const proofs = await db.rpc("bm_proofs", {
     p_ids: data.map((x: Pending) => x.id),
   });
@@ -42,7 +43,11 @@ export default async function Ops({
         <img width="32" height="32" src="/binamenu-icon.svg" alt="" />
         BinaMenu · Operasi
       </div>
-      <h1 className="text-2xl font-bold">Pengesahan pindahan bank</h1>
+      <h1 className="text-2xl font-bold">Langganan BinaMenu</h1>
+      {stats?<section><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[["Pembeli aktif",stats.buyers],["Outlet aktif",stats.outlets],["Outlet tamat dalam 7 hari",stats.soon],["Menunggu semakan",stats.pending]].map(([label,value])=><div key={label} className="rounded-xl bg-emerald-950 p-4 text-white"><strong className="block text-2xl">{value}</strong>{label}</div>)}</div>
+      <p className="mt-3">Outlet berbayar · Lite {stats.lite} · Smart {stats.smart} · Pro {stats.pro}</p>
+      <small>Pembeli unik dengan outlet aktif daripada pindahan yang disahkan dan tempoh belum tamat. Tidak termasuk percubaan atau akaun tanpa rekod pembayaran.</small></section>:<p>Statistik belum tersedia.</p>}
+      <h2 className="text-xl font-bold">Pengesahan pindahan bank</h2>
       <p>
         Semak kredit dalam penyata bank. Jangan luluskan berdasarkan gambar
         resit sahaja. Semak alamat dan kawasan pos dengan pembeli.
