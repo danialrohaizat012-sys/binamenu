@@ -8,11 +8,11 @@ type Account = {
   plan: "lite" | "smart" | "pro";
   last: string;
   orders: number;
-  status: "active" | "trial" | "expired";
+  status: "active" | "trial" | "expired" | "pending";
 };
 
 const cohorts = ["Aktif", "Semak", "Tidak aktif", "Tiada rekod"] as const;
-const states = {active: "Berbayar", trial: "Percubaan", expired: "Tamat"};
+const states = {active: "Berbayar", trial: "Percubaan", expired: "Tamat", pending:"Menunggu"};
 const plans = ["lite", "smart", "pro"] as const;
 const num = (n: number) => n.toLocaleString("ms-MY");
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 
 type Account = {
   id:string; name:string; plan:"lite"|"smart"|"pro"; outlets:number;
-  status:"active"|"trial"|"expired"; monthly:number;
+  status:"active"|"trial"|"expired"|"pending"; planBreakdown?:{plan:string;monthly:number;outlets:number}[]; monthly:number;
   expires:string; since:string; last:string; orders:number;
 };
 type Payment = {id:string;customer:string;amount:number;status:"paid"|"pending"|"overdue";date:string};
@@ -51,9 +51,9 @@ export default function Commercial({tab,data,act}:Props) {
       <Metrics items={[["Pelanggan aktif",active.length],["Outlet aktif",active.reduce((n,c)=>n+c.outlets,0)],["MRR",money(mrr)],["ARR",money(12*mrr)]]}/>
       <div className="grid"><section className="panel stack"><h2>Langganan berbayar</h2>
         {Object.entries(plans).map(([p,label])=>{
-          const group=active.filter(c=>c.plan===p);
-          return <div key={p}><div className="row"><strong>{label} · {group.length}</strong><span>{money(group.reduce((n,c)=>n+c.monthly,0))} / bulan</span></div>
-          <progress aria-label={label+" aktif"} style={{width:"100%",height:10,accentColor:"#188267"}} value={group.length} max={active.length||1}/></div>
+          const group=active.flatMap(c=>c.planBreakdown?.length?c.planBreakdown:[{plan:c.plan,monthly:c.monthly,outlets:c.outlets}]).filter(c=>c.plan===p);
+          return <div key={p}><div className="row"><strong>{label} · {group.reduce((n,c)=>n+c.outlets,0)} outlet</strong><span>{money(group.reduce((n,c)=>n+c.monthly,0))} / bulan</span></div>
+          <progress aria-label={label+" aktif"} style={{width:"100%",height:10,accentColor:"#188267"}} value={group.reduce((n,c)=>n+c.outlets,0)} max={active.reduce((n,c)=>n+c.outlets,0)||1}/></div>
         })}
         <small className="muted">MRR mengira yuran bulanan akaun aktif. ARR ialah unjuran 12 bulan. Jualan kad dan percubaan dikecualikan.</small>
       </section><section className="panel stack"><h2>Pendaftaran 30 hari</h2>
@@ -95,9 +95,9 @@ export default function Commercial({tab,data,act}:Props) {
     <small className="muted">{rows.length} akaun · Pilih nama untuk butiran dan tindakan</small>
     {!rows.length&&<p>Tiada pelanggan sepadan.</p>}
     {rows.map(c=><details key={c.id}><summary style={{cursor:"pointer"}}><strong>{c.name}</strong> · {plans[c.plan]} <span className="badge">{labels[c.status]}</span> · {sub?date(c.expires):c.outlets+" outlet"}</summary>
-      <div className="stack" style={{padding:"14px 0"}}><div className="row"><span>{c.id} · Daftar {date(c.since)}</span><b>{money(c.monthly)} / bulan</b></div>
-        <div className="row"><span>{c.orders} pesanan · Aktiviti terakhir {date(c.last)}</span><span>Tamat {date(c.expires)}</span></div>
-        <Request id={c.id} act={act} options={[c.status==="trial"?"Tukar kepada berbayar":"Perbaharui langganan",...Object.entries(plans).filter(([p])=>p!==c.plan).map(([,n])=>"Tukar ke "+n),"Susulan pelanggan"]}/>
+      <div className="stack" style={{padding:"14px 0"}}><div className="row"><span>{c.id} · Daftar {date(c.since)}</span>{typeof c.monthly==="number"&&<b>{money(c.monthly)} / bulan</b>}</div>
+        <div className="row">{typeof c.orders==="number"&&<span>{c.orders} pesanan · Aktiviti terakhir {date(c.last)}</span>}<span>Tamat {date(c.expires)}</span></div>
+        <Request id={c.id} act={act} options={data.team?.find((x:any)=>x.id===data.actor)?.role==="support"?["Susulan pelanggan"]:c.status==="pending"?["Susulan pelanggan","Semak pindahan"]:[c.status==="trial"?"Tukar kepada berbayar":"Perbaharui langganan",...Object.entries(plans).filter(([p])=>p!==c.plan).map(([,n])=>"Tukar ke "+n),"Susulan pelanggan"]}/>
       </div></details>)}
     </section>
   </div>

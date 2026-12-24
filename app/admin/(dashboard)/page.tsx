@@ -1,13 +1,15 @@
 import OutletOverview from "@/components/OutletOverview";
 import { startOfTodayMyt } from "@/lib/time";
 import Link from "next/link";
-import { requireOwner } from "@/lib/staff";
+import { requireStaff } from "@/lib/staff";
 import Inventory from "@/components/Inventory";
 import type { Category, MenuItem } from "@/lib/types";
 
 
 export default async function AdminMenuPage() {
-  const { supabase, outlet } = await requireOwner();
+  const { supabase, outlet } = await requireStaff();
+  // Layout displays onboarding or redirects crew before showing owner content.
+  if (outlet?.role !== "owner") return null;
   const ordering=["smart","pro"].includes(outlet.plan);
   const [{ data: categories, error: categoryError }, { data: items, error: itemError },tables,today,pending,first,history] = await Promise.all([
     supabase.from("categories").select("*").eq("outlet_id", outlet.id).order("sort_order").order("name"),

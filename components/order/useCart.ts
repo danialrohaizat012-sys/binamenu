@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { readCart } from "./readCart";
 import type { CartLine } from "@/lib/types";
 
 // Troli disimpan dalam pelayar ikut meja supaya tak hilang bila halaman dimuat semula
@@ -13,8 +14,7 @@ export function useCart(code: string | undefined, persist: boolean) {
     if (!persist || !storageKey) return;
     try {
       const saved = localStorage.getItem(storageKey);
-      const parsed = saved ? JSON.parse(saved) : [];
-      setLines(Array.isArray(parsed) ? parsed : []);
+      setLines(readCart(saved));
     } catch {
       setLines([]);
     } finally { setLoaded(storageKey); }
