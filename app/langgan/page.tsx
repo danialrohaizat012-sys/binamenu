@@ -1,4 +1,30 @@
-import {simulatePreview} from "@/lib/preview";
+import UploadProof from "@/components/UploadProof";
+import { proofImage } from "@/lib/proof";
+
+async function upload(f: FormData) {
+  "use server";
+  if (simulatePreview())
+    redirect(
+      "https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html",
+    );
+  const db = await createClient();
+  if (!(await db.auth.getUser()).data.user) redirect("/admin/login");
+  const file = f.get("proof");
+  if (!(file instanceof File) || !file.size || file.size > 4194304)
+    redirect("/langgan?resit=format");
+  let jpeg: Buffer;
+  try {
+    jpeg = await proofImage(Buffer.from(await file.arrayBuffer()));
+  } catch {
+    redirect("/langgan?resit=format");
+  }
+  const { error } = await db.rpc("bm_upload_proof", {
+    p_id: f.get("id"),
+    p_jpeg: jpeg.toString("base64"),
+  });
+  redirect("/langgan?resit=" + (error ? "gagal" : "ok"));
+}
+import { simulatePreview } from "@/lib/preview";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -30,7 +56,10 @@ async function basket() {
 }
 async function book(f: FormData) {
   "use server";
-  if(simulatePreview()) redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
+  if (simulatePreview())
+    redirect(
+      "https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html",
+    );
   const { cart, shipping } = await basket();
   if (!cart.length) redirect("/langgan");
   cart.forEach((o, i) => {
@@ -50,7 +79,10 @@ async function book(f: FormData) {
 }
 async function manage(f: FormData) {
   "use server";
-  if(simulatePreview()) redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
+  if (simulatePreview())
+    redirect(
+      "https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html",
+    );
   const db = await createClient();
   const cancel = f.has("cancel");
   if (cancel && !f.has("unpaid")) return;
@@ -61,7 +93,10 @@ async function manage(f: FormData) {
 }
 async function start(f: FormData) {
   "use server";
-  if(simulatePreview()) redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
+  if (simulatePreview())
+    redirect(
+      "https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html",
+    );
   const db = await createClient(),
     id = String(f.get("id"));
   const { data } = await db.rpc("my_outlets");
@@ -83,7 +118,7 @@ async function start(f: FormData) {
 export default async function Subscribe({
   searchParams,
 }: {
-  searchParams: Promise<{ baru?: string; gagal?: string }>;
+  searchParams: Promise<{ baru?: string; gagal?: string; resit?: string }>;
 }) {
   const params = await searchParams;
   const db = await createClient(),
@@ -110,6 +145,8 @@ export default async function Subscribe({
       ).data
     : null;
   const pending = r && !r.activated_at;
+  const proof =
+    pending && r ? await db.rpc("bm_proofs", { p_ids: [r.id] }) : null;
   const form = cart.length > 0 && !pending && (!r || params.baru === "1");
   const total = cart.reduce(
     (a, b) =>
@@ -222,8 +259,8 @@ export default async function Subscribe({
                 )}
                 <p>
                   Sahkan akaun bank dan alamat penghantaran dengan BinaLab.
-                  Hantar bukti pindahan sekali sahaja. Selepas semakan, kembali
-                  ke halaman ini untuk membuka kedai.
+                  Selepas membayar, muat naik resit di bawah. Selepas semakan,
+                  kembali ke halaman ini untuk membuka kedai.
                 </p>
                 <a
                   className="btn-primary"
@@ -239,24 +276,69 @@ export default async function Subscribe({
                     )
                   }
                 >
-                  Teruskan di WhatsApp
+                  Semak butiran bank di WhatsApp
                 </a>
+                <form
+                  key={proof?.data?.[0]?.submitted_at ?? "new"}
+                  action={upload}
+                  className="border rounded-xl p-4 space-y-3"
+                >
+                  <input type="hidden" name="id" value={r.id} />
+                  {proof?.error ? (
+                    <p role="alert">
+                      Status resit tidak tersedia. Muat semula sebelum mencuba
+                      lagi.
+                    </p>
+                  ) : (
+                    <>
+                      {proof?.data?.length > 0 && (
+                        <p role="status">
+                          Resit diterima · Menunggu semakan bank. Jangan bayar
+                          lagi.{" "}
+                          <a
+                            className="underline"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            href={"/resit/" + r.id}
+                          >
+                            Lihat resit
+                          </a>
+                        </p>
+                      )}
+                      {params.resit === "format" && (
+                        <p role="alert">
+                          Imej tidak sah atau terlalu besar. Cuba tangkap layar
+                          JPG atau PNG sehingga 4 MB.
+                        </p>
+                      )}
+                      {params.resit === "gagal" && (
+                        <p role="alert">
+                          Resit gagal disimpan. Semak status tempahan dan cuba
+                          lagi.
+                        </p>
+                      )}
+                      <UploadProof replace={!!proof?.data?.length} />
+                    </>
+                  )}
+                </form>
                 <a href="/langgan" className="block underline">
                   Semak status bayaran
                 </a>
-                <details>
-                  <summary>Batalkan tempahan belum dibayar</summary>
-                  <form action={manage}>
-                    <input type="hidden" name="id" value={r.id} />
-                    <label>
-                      <input type="checkbox" required name="unpaid" /> Saya
-                      belum membuat pindahan bank.
-                    </label>
-                    <button className="block underline" name="cancel">
-                      Batalkan tempahan
-                    </button>
-                  </form>
-                </details>
+                {!proof?.data?.length && !proof?.error && (
+                  <details>
+                    <summary>Batalkan tempahan belum dibayar</summary>
+                    <form action={manage}>
+                      <input type="hidden" name="id" value={r.id} />
+                      <label>
+                        <input type="checkbox" required name="unpaid" /> Saya
+                        belum membuat pindahan bank.
+                      </label>
+                      <button className="block underline" name="cancel">
+                        Batalkan tempahan
+                      </button>
+                    </form>
+                  </details>
+                )}
               </>
             ) : (
               r.outlet_ids?.map((id, i) => (

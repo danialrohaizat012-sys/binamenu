@@ -1,6 +1,6 @@
 begin;
 do $$
-declare nonce uuid:=gen_random_uuid(); staff uuid:=gen_random_uuid(); expiry timestamptz; u uuid:=gen_random_uuid(); r jsonb; ids uuid[]; c uuid; i uuid; ticket jsonb; t text;
+declare fixture text:=encode(decode('/9j/2wBDAAUEBAUEAwUFBAUGBgUGCA4JCAcHCBEMDQoOFBEVFBMRExMWGB8bFhceFxMTGyUcHiAhIyMjFRomKSYiKR8iIyL/2wBDAQYGBggHCBAJCRAiFhMWIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiIiL/wAARCAB4AFADASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAj/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFAEBAAAAAAAAAAAAAAAAAAAAAP/EABQRAQAAAAAAAAAAAAAAAAAAAAD/2gAMAwEAAhEDEQA/ALLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//9k=','base64'),'base64'); nonce uuid:=gen_random_uuid(); staff uuid:=gen_random_uuid(); expiry timestamptz; u uuid:=gen_random_uuid(); r jsonb; ids uuid[]; c uuid; i uuid; ticket jsonb; t text;
 begin
  insert into auth.users(id,email,email_confirmed_at) values(u,u::text||'@example.invalid',now());
  perform set_config('request.jwt.claim.sub',u::text,true);
@@ -16,6 +16,30 @@ begin
  perform binamenu_billing.confirm_transfer((r->>'id')::uuid,1,'TEST');
  raise exception 'underpaid';
  exception when raise_exception then if sqlerrm<>'payment mismatch' then raise;end if;end;
+ if has_function_privilege('anon','public.bm_proof(uuid)','execute') then raise exception 'anon access';end if;
+ begin perform public.bm_upload_proof((r->>'id')::uuid,'YWJj');raise exception 'bad format accepted';
+ exception when raise_exception then if sqlerrm<>'format' then raise;end if;end;
+ perform public.bm_upload_proof((r->>'id')::uuid,fixture);
+ perform public.bm_upload_proof((r->>'id')::uuid,fixture);
+ if public.bm_proof((r->>'id')::uuid) is distinct from fixture then raise exception 'read';end if;
+ begin perform public.bm_cancel((r->>'id')::uuid);raise exception 'cancel accepted';
+ exception when raise_exception then if sqlerrm<>'unavailable' then raise;end if;end;
+ reset role;
+ insert into auth.users(id,email,email_confirmed_at) values(staff,staff::text||'@example.invalid',now());
+ perform set_config('request.jwt.claim.sub',staff::text,true);
+ set local role authenticated;
+ if public.bm_proof((r->>'id')::uuid) is not null then raise exception 'leak';end if;
+ begin perform public.bm_upload_proof((r->>'id')::uuid,fixture);raise exception 'overwrite';
+ exception when raise_exception then if sqlerrm<>'unavailable' then raise;end if;end;
+ reset role;
+ insert into binamenu_billing.operators values(staff);
+ set local role authenticated;
+ if public.bm_proof((r->>'id')::uuid) is distinct from fixture then raise exception 'operator read';end if;
+ perform public.bm_ops((r->>'id')::uuid,207,'TEST');
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ begin perform public.bm_upload_proof((r->>'id')::uuid,fixture);raise exception 'overwrite paid';
+ exception when raise_exception then if sqlerrm<>'unavailable' then raise;end if;end;
+ reset role;
  ids:=binamenu_billing.confirm_transfer((r->>'id')::uuid,207,'TEST');
  if ids<>binamenu_billing.confirm_transfer((r->>'id')::uuid,207,'TEST') or not public.is_outlet_owner(ids[1]) or (select count(*) from public.dining_tables where outlet_id=ids[1])<>25 then raise exception 'activation';end if;
  set local role authenticated;
@@ -58,8 +82,7 @@ begin
  if (r->>'amount')::int<>99 then raise exception 'wrong price';end if;
  begin perform public.bm_ops();raise exception 'unexpected';exception when raise_exception then if sqlerrm<>'Access denied' then raise;end if;end;
  reset role;
- insert into auth.users(id,email,email_confirmed_at) values(staff,staff::text||'@example.invalid',now());
- insert into binamenu_billing.operators values(staff);
+
  perform set_config('request.jwt.claim.sub',staff::text,true);
  set local role authenticated;
  perform public.bm_ops((r->>'id')::uuid,99,'RENEW');

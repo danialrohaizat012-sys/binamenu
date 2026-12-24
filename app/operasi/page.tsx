@@ -1,9 +1,12 @@
-import {simulatePreview} from "@/lib/preview";
+import { simulatePreview } from "@/lib/preview";
 import { createClient } from "@/lib/supabase/server";
 import { redirect, notFound } from "next/navigation";
 async function approve(f: FormData) {
   "use server";
-  if(simulatePreview()) redirect("https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html");
+  if (simulatePreview())
+    redirect(
+      "https://websitebinamenu-git-p0-manual-subscription-bina-lab.vercel.app/pratonton.html",
+    );
   if (!f.has("checked")) return;
   const db = await createClient();
   const { error } = await db.rpc("bm_ops", {
@@ -29,6 +32,9 @@ export default async function Ops({
   if (!(await db.auth.getUser()).data.user) redirect("/admin/login");
   const { data, error } = await db.rpc("bm_ops");
   if (error) notFound();
+  const proofs = await db.rpc("bm_proofs", {
+    p_ids: data.map((x: Pending) => x.id),
+  });
   const { hasil } = await searchParams;
   return (
     <main className="mx-auto max-w-3xl p-5 space-y-5">
@@ -59,6 +65,22 @@ export default async function Ops({
             {r.renewal ? "Pembaharuan" : "Tempahan baharu"} · RM{r.amount}
           </h2>
           <p className="break-all">{r.id}</p>
+          {proofs.error ? (
+            <p role="alert">Gagal menyemak resit</p>
+          ) : proofs.data?.some(
+              (x: { request_id: string }) => x.request_id === r.id,
+            ) ? (
+            <a
+              className="block underline font-semibold"
+              href={"/resit/" + r.id}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Lihat resit pindahan ↗
+            </a>
+          ) : (
+            <p>Belum ada resit dalam aplikasi</p>
+          )}
           {r.cart.map((x, i) => (
             <p key={i}>
               {x.name} · {x.plan.toUpperCase()} · {x.qty} kad ·{" "}
