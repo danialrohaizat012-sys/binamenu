@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import ts from 'typescript';
+const source=readFileSync('components/order/attempt.ts','utf8');
+const {sendOnce}=await import('data:text/javascript;base64,'+Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64'));
+const ids=[];
+const send=async id=>{ids.push(id);return {ok:ids.length>1,unknown:true}};
+await Promise.all([sendOnce('one',send),sendOnce('one',send)]);
+assert.equal(ids.length,1);
+await sendOnce('one',send);assert.equal(ids[0],ids[1]);
+await sendOnce('one',send);assert.notEqual(ids[2],ids[1]);
+console.log('retry, double click, next order passed');

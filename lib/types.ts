@@ -101,4 +101,4 @@ export type CartLine = {
 
 export type PlaceOrderResult =
   | { ok: true; id: string; number: number; total: number }
-  | { ok: false; error: string };
+  | { ok: false; unknown?:boolean; error: string };

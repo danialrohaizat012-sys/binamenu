@@ -1,4 +1,5 @@
 "use client";
+import {sendOnce} from "@/components/order/attempt";
 import {useState} from "react";
 import type {Outlet,Category,MenuItem} from "@/lib/types";
 import MenuView from "./MenuView";
@@ -18,17 +19,17 @@ export default function Storefront({outlet:s,categories,items}:{outlet:Outlet;ca
  ].filter(c=>c.enabled&&!expired);
  const choice=choices.find(c=>c.kind===info.kind);
  const booking=info.kind==="reservation";
- const submit:OrderingProps["submit"]=async(_,lines,note)=>{
+ const submit:OrderingProps["submit"]=async(_,lines,note,requestId)=>{
    if(!info.customer?.trim()||!/^\d{8,15}$/.test((info.phone||"").replace(/\D/g,"")))return {ok:false,error:"Isi nama dan telefon di atas menu."};
    if(booking && (!info.guests || !info.scheduled))return {ok:false,error:"Isi tarikh, masa dan bilangan tetamu di atas menu."};
    if(info.kind==="delivery" && (info.address?.trim().length??0)<5)return {ok:false,error:"Isi alamat di atas menu."};
    const {kind,customer,phone,scheduled}=info;
-   return submitWeb(s.slug,lines,note,{kind,customer,phone,scheduled,...(booking?{guests:info.guests}:{}),...(kind==="delivery"?{address:info.address}:{})});
+   return submitWeb(s.slug,lines,note,{kind,customer,phone,scheduled,...(booking?{guests:info.guests}:{}),...(kind==="delivery"?{address:info.address}:{})},requestId);
  };
  async function reserve(){
    setBusy(true);
    try{
-     const result=await submit("",[],"");
+     const result=await sendOnce("booking-"+s.slug,key=>submit("",[],"",key));
      setMessage(result.ok?"Permintaan #"+result.number+" diterima. Tunggu pengesahan restoran.":result.error);
      if(result.ok)setInfo({});
    }catch{setMessage("Semak dengan restoran sebelum menghantar semula.")}
@@ -77,12 +78,12 @@ export default function Storefront({outlet:s,categories,items}:{outlet:Outlet;ca
  </section>
  {items.length===0 ? <div className="pro-empty">
   <svg width="126" height="92" viewBox="0 0 126 92" fill="none" aria-hidden="true"><ellipse cx="63" cy="77" rx="53" ry="6" fill="currentColor" opacity=".09"/><g stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M22 62a41 41 0 0 1 82 0ZM14 63h98l-8 9H22Z" fill="white"/><path d="M36 50q4-10 16-15M63 21v-6"/><circle cx="63" cy="12" r="4"/><path d="M14 30h12m-6-6v12m79-21h10m-5-5v10"/></g></svg>
-  <h2>Menu belum tersedia</h2><p>Kami sedang menyediakan menu dalam talian.<br/>Sila semak semula nanti.</p>
+  <h2>Menu belum tersedia</h2><p>Kami sedang menyediakan menu dalam talian.</p><button className="menu-refresh" onClick={()=>window.location.reload()}>Muat semula menu</button>
  </div> :
  <div id="food-list"><MenuView key={choice?.kind||"browse"} settings={{...s,template:"kafe"}} categories={categories} items={items}
   table={choice?{label:choice.title,code:s.slug+"-"+choice.kind}:undefined}
   ordering={choice?{web:true,mode:"pelanggan",submit,status:checkWeb}:undefined}/></div>
  }
- <footer className="pro-credit">Dikuasakan oleh <strong>BinaMenu</strong></footer>
+ <footer className="pro-credit"><span className="menu-credit">Dikuasakan oleh <img src="/binamenu-icon.svg" width="19" height="19" alt=""/><strong>BinaMenu</strong></span></footer>
  </div>
 }
