@@ -10,7 +10,12 @@ export type OrderPayloadItem = {
 export type OrderingProps = {
   web?: boolean;
   mode: "pelanggan" | "pelayan";
-  submit: (code: string, items: OrderPayloadItem[], note: string) => Promise<PlaceOrderResult>;
+  submit: (
+    code: string,
+    items: OrderPayloadItem[],
+    note: string,
+    requestId: string,
+  ) => Promise<PlaceOrderResult>;
   status?: (orderId: string, code: string) => Promise<string | null>;
   // Mod pelayan: pautan untuk pilih meja lain
   doneHref?: string;

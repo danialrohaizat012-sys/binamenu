@@ -1,4 +1,6 @@
 "use client";
+import "./order/usability.css";
+import {sendOnce} from "@/components/order/attempt";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CartSheet from "@/components/order/CartSheet";
@@ -24,6 +26,7 @@ type Props = {
 // Struktur sama untuk semua template; rupa setiap template ditentukan
 // oleh app/menu-templates.css melalui atribut data-template.
 export default function MenuView({ settings, categories, items, table, ordering }: Props) {
+  const [popular,setPopular]=useState(false);
   const [available,setAvailable]=useState(false);
   const [query, setQuery] = useState("");
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -42,12 +45,12 @@ export default function MenuView({ settings, categories, items, table, ordering 
         category,
         items: items.filter(
           (item) =>
-            item.category_id === category.id && (!available || item.is_available) &&
-            (!q || item.name.toLowerCase().includes(q) || item.description?.toLowerCase().includes(q)),
+            item.category_id === category.id && (!popular || item.is_popular) && (!available || item.is_available) &&
+            (!q || q.split(/\s+/).every(word => [category.name,item.name,item.description].join(" ").toLowerCase().includes(word))),
         ),
       }))
       .filter((s) => s.items.length > 0);
-  }, [categories, items, query, available]);
+  }, [categories, items, query, available, popular]);
 
   // Tandakan kategori yang sedang dilihat semasa scroll
   useEffect(() => {
@@ -68,17 +71,21 @@ export default function MenuView({ settings, categories, items, table, ordering 
   // Pastikan chip kategori aktif kelihatan dalam nav
   useEffect(() => {
     if (!activeId) return;
-    navRef.current
-      ?.querySelector(`[data-cat="${activeId}"]`)
-      ?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    const nav = navRef.current;
+    const chip = nav?.querySelector<HTMLElement>(`[data-cat="${activeId}"]`);
+    if (!nav || !chip) return;
+    const rect = chip.getBoundingClientRect(), bounds = nav.getBoundingClientRect();
+    if (rect.left < bounds.left || rect.right > bounds.right) {
+      nav.scrollBy({left: rect.left - bounds.left - (bounds.width - rect.width) / 2, behavior: "instant"});
+    }
   }, [activeId]);
 
   const submit = useCallback(
     async (note: string) => {
       if (!ordering || !table) return "Pesanan tidak dibuka.";
-      const res = await ordering.submit(table.code, toOrderPayload(cart.lines), note).catch(() => ({
+      const res = await sendOnce(ordering.mode+table.code,key=>ordering.submit(table.code, toOrderPayload(cart.lines), note,key)).catch(() => ({
         ok: false as const,
-        error: "Tiada sambungan. Sila cuba lagi.",
+        error: "Sambungan terputus. Semak dengan kru sebelum mencuba semula.",
       }));
       if (!res.ok) return res.error;
       cart.clear();
@@ -133,12 +140,21 @@ export default function MenuView({ settings, categories, items, table, ordering 
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari menu…"
+          enterKeyHint="search"
+          onKeyDown={e=>{if(e.key==="Enter"){e.preventDefault();e.currentTarget.blur();navRef.current?.parentElement?.scrollIntoView({block:"start"})}}}
+          placeholder="Cari hidangan…"
           aria-label="Cari menu"
           className="m-search"
         />
+        {sections.length >= 5 && <label className="bm-category-picker" title="Pilih kategori">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 6h2m3 0h13M3 12h2m3 0h13M3 18h2m3 0h13"/></svg>
+          <select aria-label="Terus ke kategori" value="" onChange={e=>document.getElementById("cat-"+e.target.value)?.scrollIntoView({block:"start"})}>
+          <option value="" disabled>Pilih kategori</option>
+          {sections.map(({category,items})=><option value={category.id} key={category.id}>{category.name} ({items.length})</option>)}
+          </select></label>}
         {items.some(i=>!i.is_available)&&<button type="button" className="available-only" aria-pressed={available} onClick={()=>setAvailable(v=>!v)}>{available?"✓ ":""}Tersedia</button>}</div>
         <nav aria-label="Kategori menu" ref={navRef} className="m-chips no-scrollbar">
+          {items.some(i=>i.is_popular) && <button className="menu-popular" aria-pressed={popular} onClick={()=>setPopular(v=>!v)}>★ Popular</button>}
           {sections.map(({ category }) => (
             <a key={category.id} href={`#cat-${category.id}`} data-cat={category.id} aria-current={currentId === category.id ? "location" : undefined} data-active={currentId === category.id || undefined} className="m-chip">
               {category.name}
@@ -148,11 +164,11 @@ export default function MenuView({ settings, categories, items, table, ordering 
       </div>}
 
       <main className="m-main">
-        {(query||available)&&sections.length>0&&<p role="status" className="menu-results">{sections.reduce((sum,s)=>sum+s.items.length,0)} hidangan <button onClick={()=>{setQuery("");setAvailable(false)}}>Lihat semua</button></p>}
+        {(query||available||popular)&&sections.length>0&&<p role="status" className="menu-results">{sections.reduce((sum,s)=>sum+s.items.length,0)} hidangan <button onClick={()=>{setQuery("");setAvailable(false);setPopular(false)}}>Lihat semua</button></p>}
         {sections.length === 0 && <div className="m-empty" role="status">
-          <h2 className="text-lg font-bold">{query ? "Tiada padanan" : available ? "Tiada hidangan tersedia" : "Menu belum tersedia"}</h2>
-          {query || available ? <button type="button" className="mt-3 min-h-11 px-4 underline" onClick={() => {setQuery("");setAvailable(false)}}>Lihat semua hidangan</button>
-            : <p className="mt-2">{table ? "Sila tanya kru untuk melihat menu atau membuat pesanan." : "Sila semak semula nanti."}</p>}
+          <h2 className="text-lg font-bold">{query || popular ? "Tiada padanan" : available ? "Tiada hidangan tersedia" : "Menu belum tersedia"}</h2>
+          {query || available || popular ? <button type="button" className="mt-3 min-h-11 px-4 underline" onClick={() => {setQuery("");setAvailable(false);setPopular(false)}}>Lihat semua hidangan</button>
+            : <p className="mt-2">{table ? "Sila tanya kru untuk melihat menu atau membuat pesanan." : "Sila semak semula nanti."}<br/><button className="menu-refresh" onClick={()=>window.location.reload()}>Muat semula menu</button></p>}
         </div>}
         {sections.map(({ category, items }) => (
           <section key={category.id} id={`cat-${category.id}`} className="m-section">
@@ -165,7 +181,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
                     <button onClick={() => setSelected(item)} className="m-item" data-off={!item.is_available || undefined}>
                       {item.image_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={item.image_url} alt={item.name} loading="lazy" className="m-img" />
+                        <img src={item.image_url} alt="" loading="lazy" className="m-img" />
                       ) : (
                         <div className="m-img m-img-empty" aria-hidden="true">{item.name.charAt(0)}</div>
                       )}
@@ -179,7 +195,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
                         {(item.is_popular || !item.is_available || inCart > 0) && (
                           <div className="m-badges">
                             {inCart > 0 && <span className="m-badge o-incart">×{inCart} dalam troli</span>}
-                            {item.is_popular && <span className="m-badge m-badge-pop">⭐ Popular</span>}
+                            {item.is_popular && <span className="m-badge m-badge-pop">★ Popular</span>}
                             {!item.is_available && <span className="m-badge m-badge-off">Habis</span>}
                           </div>
                         )}
@@ -202,6 +218,7 @@ export default function MenuView({ settings, categories, items, table, ordering 
           </p>
         )}
         <p className="m-foot-note">Harga tertakluk kepada perubahan.</p>
+        {(settings.plan!=="pro" || (table && !ordering?.web)) && <span className="menu-credit">Dikuasakan oleh <img src="/binamenu-icon.svg" width="19" height="19" alt=""/><strong>BinaMenu</strong></span>}
       </footer>
 
       {canOrder && cart.count > 0 && !cartOpen && !selected && !sent && (

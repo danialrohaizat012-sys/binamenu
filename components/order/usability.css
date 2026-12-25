@@ -1,0 +1,9 @@
+.m-root .bm-category-picker{position:relative;display:grid;place-items:center;flex:0 0 44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--surface,transparent)}
+.m-root .bm-category-picker select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
+.m-root .bm-category-picker:focus-within,.m-root :is(button,a):focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+.m-root .m-chips{overscroll-behavior-inline:contain}
+.m-root .m-item,.m-root .m-body,.m-root .m-name{min-width:0;overflow-wrap:anywhere}
+.m-root .m-price{flex-shrink:0}
+.m-root :is(.available-only,.menu-popular,.m-chip){min-height:44px}
+.m-root .m-chip{display:inline-flex;align-items:center}
+.m-root .menu-results button{min-height:44px}

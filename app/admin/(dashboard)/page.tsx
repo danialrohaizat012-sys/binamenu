@@ -1,14 +1,24 @@
+import OutletOverview from "@/components/OutletOverview";
+import { startOfTodayMyt } from "@/lib/time";
 import Link from "next/link";
-import { requireOwner } from "@/lib/staff";
+import { requireStaff } from "@/lib/staff";
 import Inventory from "@/components/Inventory";
 import type { Category, MenuItem } from "@/lib/types";
 
 
 export default async function AdminMenuPage() {
-  const { supabase, outlet } = await requireOwner();
-  const [{ data: categories, error: categoryError }, { data: items, error: itemError }] = await Promise.all([
+  const { supabase, outlet } = await requireStaff();
+  // Layout displays onboarding or redirects crew before showing owner content.
+  if (outlet?.role !== "owner") return null;
+  const ordering=["smart","pro"].includes(outlet.plan);
+  const [{ data: categories, error: categoryError }, { data: items, error: itemError },tables,today,pending,first,history] = await Promise.all([
     supabase.from("categories").select("*").eq("outlet_id", outlet.id).order("sort_order").order("name"),
     supabase.from("menu_items").select("*").eq("outlet_id", outlet.id).order("sort_order").order("name"),
+    ordering ? supabase.from("dining_tables").select("id",{count:"exact",head:true}).eq("outlet_id",outlet.id).eq("is_active",true) : null,
+    ordering ? supabase.from("orders").select("id",{count:"exact",head:true}).eq("outlet_id",outlet.id).gte("created_at",startOfTodayMyt().toISOString()) : null,
+    ordering ? supabase.from("orders").select("id",{count:"exact",head:true}).eq("outlet_id",outlet.id).eq("status","baru") : null,
+    ordering?supabase.from("dining_tables").select("code,label").eq("outlet_id",outlet.id).eq("is_active",true).order("sort_order").limit(1).maybeSingle():null,
+    ordering?supabase.from("orders").select("id",{head:true,count:"exact"}).eq("outlet_id",outlet.id):null,
   ]);
   if (categoryError || itemError) return <p role="alert">Menu tidak dapat dimuatkan. <a className="underline" href="/admin">Cuba lagi</a></p>;
   const cats = (categories ?? []) as Category[];
@@ -16,32 +26,35 @@ export default async function AdminMenuPage() {
 
   return (
     <div>
-      <div className="bm-heading">
-        <h1>Menu</h1>
-        <Link href={"/m/" + outlet.slug} className="btn-secondary" target="_blank">Lihat menu ↗</Link>
+      <OutletOverview name={outlet.name} plan={outlet.plan} slug={outlet.slug} categories={cats.length}
+        items={all.length} available={all.filter(i=>i.is_available).length} tables={tables?.count??null}
+        today={today?.count??null} pending={pending?.count??null}/>
+      <nav className="owner-shortcuts" aria-label="Tindakan pantas">
+        {ordering && <Link href="/admin/pos"><strong>Kaunter POS →</strong><small>Bil siap, syif dan resit</small></Link>}
+        {ordering && <a href="/kru" target="_blank" rel="noopener"><strong>Skrin kru ↗</strong><small>{pending?.count == null ? "Semak pesanan" : pending.count ? pending.count + " belum selesai" : "Tiada pesanan tertunda"}</small></a>}
+        <a href="#inventory"><strong>Urus menu ↓</strong><small>{all.length ? all.filter(i=>!i.is_available).length+" item habis" : "Persediaan hidangan"}</small></a>
+      </nav>
+      {ordering&&history?.count===0&&first?.data&&all.some(i=>i.is_available)&&<section className="mb-5 rounded-2xl bg-white p-5 space-y-3">
+        <h2 className="text-xl font-bold">Terima pesanan pertama</h2>
+        <p>1. Buka skrin kru dan hidupkan loceng.</p>
+        <a className="btn-primary" href="/kru" target="_blank" rel="noopener">Buka skrin kru ↗</a>
+        <p>2. Semak menu Meja {first.data.label} atau cetak QR di Meja &amp; NFC. Pesanan yang dihantar akan masuk ke laporan sebenar.</p>
+        <a className="block underline" href={"/t/"+first.data.code} target="_blank" rel="noopener">Lihat menu meja ↗</a>
+        <p>3. Semak nombor meja pada skrin kru dan tandakan selesai selepas dihidang.</p>
+      </section>}
+      <div id="inventory" tabIndex={-1} className="bm-heading">
+        <h2 className="mr-auto text-xl font-bold">Menu kedai</h2>
         {cats.length > 0 && <Link href="/admin/items/new" className="btn-primary">+ Tambah item</Link>}
       </div>
+      {!all.length&&<p className="ops-empty">Belum ada hidangan. Item yang anda simpan akan muncul di sini.</p>}
+      {all.length>0&&<>
       <dl className="bm-counts">
         <div><dt>Jumlah item</dt><dd>{all.length}</dd></div>
         <div><dt>Tersedia</dt><dd>{all.filter(item => item.is_available).length}</dd></div>
         <div><dt>Habis</dt><dd>{all.filter(item => !item.is_available).length}</dd></div>
       </dl>
-      {all.length === 0 && <section className="bm-start">
-        <div>
-          <small>LANGKAH {cats.length ? "2" : "1"} DARIPADA 2</small>
-          <h2>{cats.length ? "Tambah hidangan pertama" : "Sediakan menu pertama"}</h2>
-          <p>{cats.length ? "Masukkan nama, harga dan gambar hidangan. Semak paparan pelanggan selepas menyimpan." : "Mulakan dengan kategori seperti Nasi, Lauk atau Minuman. Kemudian masukkan hidangan dan harga."}</p>
-          <Link className="btn-primary" href={cats.length ? "/admin/items/new" : "/admin/categories"}>{cats.length ? "Tambah item" : "Tambah kategori"} →</Link>
-        </div>
-        <svg aria-hidden="true" viewBox="0 0 230 174" width="230">
-          <circle cx="117" cy="89" r="81" fill="#ffe2d3"/>
-          <g transform="rotate(-8 110 80)"><rect x="54" y="24" width="115" height="140" rx="14" fill="#efad91"/><rect x="54" y="18" width="115" height="140" rx="14" fill="white" stroke="#fbcdb9"/>
-          <path d="M71 38h51" stroke="#242e40" strokeWidth="7" strokeLinecap="round"/>
-          {[54,86,118].map(y=><g key={y}><rect x="69" y={y} width="24" height="24" rx="7" fill="#ffe6d9"/><path d={`M103 ${y+7}h47m-47 9h25`} stroke="#b0b9c6" strokeWidth="5" strokeLinecap="round"/></g>)}</g>
-          <circle cx="164" cy="126" r="26" fill="#e53b13"/><path d="M153 126h22m-11-11v22" stroke="white" strokeWidth="4" strokeLinecap="round"/>
-        </svg>
-      </section>}
-      {all.length > 0 && <Inventory key={outlet.id} all={all} cats={cats} />}
+      <Inventory key={outlet.id} all={all} cats={cats} />
+      </>}
     </div>
   );
 }

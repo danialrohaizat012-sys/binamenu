@@ -2,8 +2,8 @@ import PasswordField from "@/components/PasswordField";
 import { signIn } from "../actions";
 import Notice from "@/components/Notice";
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string; langgan?:string }> }) {
+  const { error,langgan } = await searchParams;
   return (
     <main className="bm-entry">
       <form action={signIn} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow">
@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </label>
         <PasswordField/>
         <button className="btn-primary w-full">Log masuk</button>
-      <a className="mt-3 block py-3 text-center text-sm font-semibold text-emerald-800" href="/">Kembali ke BinaMenu</a></form>
+      <a className="block text-center" href="https://binamenu.my">Kembali ke BinaMenu</a></form>
     </main>
   );
 }

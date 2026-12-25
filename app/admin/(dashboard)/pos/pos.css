@@ -1,0 +1,207 @@
+.bmpos {
+  --ink: #113c33;
+  display: grid;
+  gap: 18px;
+  color: var(--ink);
+  font: 15px/1.5 system-ui;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bmpos * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.bmpos .register-title,
+.bmpos .tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bmpos .register-title {
+  justify-content: space-between;
+}
+.bmpos h1,
+.bmpos h2,
+.bmpos p {
+  margin: 0;
+}
+.bmpos h1 {
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+.bmpos h2 {
+  font-weight: 700;
+  font-size: 18px;
+}
+.bmpos small {
+  font-size: 12px;
+  letter-spacing: 0.07em;
+}
+.bmpos .band,
+.bmpos article,
+.bmpos form {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  border-radius: 18px;
+  background: white;
+  border: 1px solid #dae4de;
+  padding: 20px;
+}
+.bmpos .band {
+  background: #103c33;
+  color: #d2eee4;
+  grid-template-columns: repeat(4, 1fr);
+}
+.bmpos .band strong {
+  display: block;
+  color: white;
+  font-size: 19px;
+}
+.bmpos .cols {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 16px;
+}
+.bmpos :is(button, select, input:not([type="checkbox"])) {
+  border: 1px solid #c6d6cd;
+  border-radius: 10px;
+  font: inherit;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: inherit;
+  background: white;
+  max-width: 100%;
+}
+.bmpos input:not([type="checkbox"]) {
+  width: 100%;
+}
+.bmpos button {
+  cursor: pointer;
+  font-weight: 600;
+  text-align: left;
+}
+.bmpos .tools label {
+  flex: 1;
+}
+.bmpos .tools select {
+  align-self: end;
+}
+.bmpos button:hover,
+.bmpos button[aria-pressed="true"],
+.bmpos [role="status"] {
+  background: #dcf5e9;
+  border-color: #56ac92;
+}
+.bmpos button.primary {
+  background: #116851;
+  color: white;
+  text-align: center;
+}
+.bmpos button.danger {
+  color: #ac3727;
+}
+.bmpos button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.bmpos output,
+.bmpos [role="status"] {
+  font-weight: bold;
+  padding: 12px;
+  background: #edf6f1;
+  border-radius: 10px;
+}
+.bmpos b {
+  float: right;
+}
+.bmpos #slip {
+  box-sizing: content-box;
+  max-width: 95%;
+  background: white;
+  color: #111;
+  font: 12px/1.55 monospace;
+  overflow-wrap: anywhere;
+  padding: 8px;
+  border: 1px dashed #abbcb3;
+}
+.bmpos #slip p {
+  display: flow-root;
+}
+.bmpos #slip hr {
+  border: 0;
+  border-top: 1px dashed;
+  margin: 8px 0;
+}
+@media (max-width: 760px) {
+  .bmpos .band {
+    grid-template-columns: 1fr 1fr;
+  }
+  .bmpos .cols {
+    grid-template-columns: 1fr;
+  }
+  .bmpos .band strong {
+    font-size: 16px;
+  }
+  .bmpos article,
+  .bmpos form {
+    padding: 14px;
+  }
+}
+@media print {
+  body:has(#slip) *:not(:has(#slip), #slip, #slip *) {
+    display: none !important;
+  }
+  body:has(#slip),
+  body:has(#slip) *:has(#slip) {
+    display: block !important;
+    position: static !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: white !important;
+    border: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+  .bmpos #slip {
+    padding: 0;
+    border: 0;
+    margin: 0 auto;
+    font-size: 11px;
+    max-width: 100%;
+  }
+  .bmpos #slip p {
+    break-inside: avoid;
+  }
+}
+
+@media screen {
+  .bmpos {font-family:inherit;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .bmpos .register-title small {font-weight:750;color:#47615b}
+  .bmpos .pos-hint {font-size:14px;color:#51665e}
+  .bmpos .band {border:0;background:linear-gradient(110deg,#103c33,#155442)}
+  .bmpos .band strong {margin-top:5px;line-height:1.25}
+  .bmpos .bill-picker {max-height:65dvh;overflow-y:auto}
+  .bmpos .bill-picker button {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .bmpos .bill-picker button[aria-pressed=true]{box-shadow:inset 4px 0 #087552}
+  .bmpos .payment-panel output {display:block;text-align:center;font-size:20px}
+  .bmpos .payment-panel .cash-short {color:#8a340d;background:#fff2e6}
+  .bmpos .payment-panel .cash-change {color:#075339;background:#dff6eb}
+  .bmpos .primary {min-height:50px;font-weight:750}
+  .bmpos .primary:not(:disabled):hover {background:#084936}
+  .bmpos label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;min-height:44px}
+  .bmpos label input[type=checkbox]{flex:none}
+  .bmpos #slip {max-width:calc(100% - 18px);justify-self:center}
+  .bmpos article:has(#slip) #slip + .tools {justify-content:center}
+  @media(max-width:760px){
+    .bmpos .bill-picker{max-height:42dvh;min-height:204px}
+    .bmpos .band{padding:16px}
+    .bmpos .band small{letter-spacing:0}
+    .bmpos :is(input:not([type=checkbox]),select){font-size:16px}
+    .bmpos .register-title h1{font-size:22px}
+    .bmpos .register-title button{font-size:14px}
+  }
+}

@@ -54,11 +54,13 @@ export async function signIn(formData: FormData) {
     email: String(formData.get("email")),
     password: String(formData.get("password")),
   });
-  if (error) back("/admin/login", "Emel atau kata laluan salah.");
+  if(error) redirect("/admin/login?error=E-mel+atau+kata+laluan+salah"+(formData.get("langgan")==="1"?"&langgan=1":""));
   const { data } = await supabase.rpc("my_outlets");
   const outlets = (data ?? []) as { id: string; role: string }[];
-  if (outlets[0]) (await cookies()).set(OUTLET_COOKIE, outlets[0].id, { path: "/", httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
-  redirect(outlets.some((o) => o.role === "owner") ? "/admin" : "/kru");
+  if(!outlets.length)redirect("/admin");
+  const initial = outlets.find(o => o.role === "owner") ?? outlets[0];
+  (await cookies()).set(OUTLET_COOKIE, initial.id, { path: "/", httpOnly: true, sameSite: "lax", maxAge: 60 * 60 * 24 * 365 });
+  redirect(initial.role === "owner" ? "/admin" : "/kru");
 }
 
 export async function signOut() {
